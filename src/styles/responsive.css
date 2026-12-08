@@ -1,0 +1,16 @@
+
+@media (max-width: 1024px) {
+  :root {
+    --sidebar-width: 230px;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --header-height: 64px;
+  }
+
+  body {
+    font-size: 0.9375rem;
+  }
+}
