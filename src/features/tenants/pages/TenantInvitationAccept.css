@@ -1,0 +1,219 @@
+
+.tenant-accept-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  background: #f4f6f5;
+}
+
+.tenant-accept-card {
+  width: 100%;
+  max-width: 480px;
+  padding: 36px;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(18, 59, 53, 0.08);
+}
+
+.tenant-accept-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.tenant-accept-logo {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 14px;
+  border-radius: 12px;
+  background: #123b35;
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.tenant-accept-header h1 {
+  margin: 0 0 8px;
+  color: #123b35;
+  font-size: 25px;
+}
+
+.tenant-accept-header p,
+.tenant-accept-footer {
+  color: #71807c;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.tenant-accept-mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 5px;
+  margin-bottom: 22px;
+  border-radius: 9px;
+  background: #f1f4f3;
+}
+
+.tenant-accept-mode button {
+  padding: 11px 8px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #52615d;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.tenant-accept-mode button.active {
+  background: #123b35;
+  color: #ffffff;
+}
+
+.tenant-accept-field {
+  margin-bottom: 17px;
+}
+
+.tenant-accept-field label {
+  display: block;
+  margin-bottom: 7px;
+  color: #263a35;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tenant-accept-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 13px;
+  border: 1px solid #d9e1de;
+  border-radius: 8px;
+  outline: none;
+  font-size: 14px;
+}
+
+.tenant-accept-field input:focus {
+  border-color: #123b35;
+  box-shadow: 0 0 0 3px rgba(18, 59, 53, 0.08);
+}
+
+.tenant-accept-button {
+  width: 100%;
+  display: block;
+  box-sizing: border-box;
+  margin-top: 10px;
+  padding: 13px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #123b35;
+  color: #ffffff;
+  text-align: center;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tenant-accept-button:hover {
+  background: #1b5148;
+}
+
+.tenant-accept-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.tenant-accept-error {
+  margin-bottom: 18px;
+  padding: 12px;
+  border: 1px solid #f0caca;
+  border-radius: 8px;
+  background: #fff3f3;
+  color: #a52a2a;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.tenant-accept-info {
+  margin-bottom: 18px;
+  padding: 13px;
+  border-radius: 8px;
+  background: #f1f5f3;
+  color: #52615d;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.tenant-accept-info a {
+  color: #123b35;
+  font-weight: 700;
+}
+
+.tenant-accept-success {
+  text-align: center;
+}
+
+.tenant-accept-success-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 15px;
+  border-radius: 50%;
+  background: #e7f4ed;
+  color: #187345;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.tenant-accept-success h2 {
+  color: #123b35;
+}
+
+.tenant-accept-success p {
+  margin-bottom: 22px;
+  color: #52615d;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.tenant-accept-footer {
+  margin: 22px 0 0;
+  text-align: center;
+  font-size: 12px;
+}
+
+@media (max-width: 520px) {
+  .tenant-accept-card {
+    padding: 25px 20px;
+  }
+}
+.tenant-password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.tenant-password-wrapper input {
+  padding-right: 45px;
+}
+
+.tenant-password-toggle {
+  position: absolute;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: none;
+  background: transparent;
+  color: #71807c;
+  cursor: pointer;
+}
+
+.tenant-password-toggle:hover {
+  color: #123b35;
+}

@@ -1,0 +1,265 @@
+
+.tenant-properties-page {
+  width: 100%;
+  color: #263b36;
+}
+
+.tenant-properties-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.tenant-properties-header h1 {
+  margin: 0 0 8px;
+  font-size: 27px;
+  color: #123b35;
+}
+
+.tenant-properties-header p {
+  margin: 0;
+  color: #71817b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.tenant-properties-count {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #eaf3ef;
+  color: #123b35;
+  padding: 12px 17px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tenant-properties-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 22px;
+}
+
+.tenant-property-card {
+  background: #ffffff;
+  border: 1px solid #e5ebe8;
+  border-radius: 14px;
+  padding: 23px;
+  box-shadow: 0 3px 12px rgba(18, 59, 53, 0.04);
+}
+
+.tenant-property-card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.tenant-property-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #eaf3ef;
+  color: #123b35;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.tenant-property-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.tenant-property-heading h2 {
+  font-size: 18px;
+  margin: 0;
+  color: #123b35;
+}
+
+.tenant-association-status {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #e7f5eb;
+  color: #237444;
+}
+
+.tenant-association-status.inactive {
+  background: #fceaea;
+  color: #b42318;
+}
+
+.tenant-association-status.pending {
+  background: #fff4df;
+  color: #946200;
+}
+
+.tenant-property-location {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #687a73;
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 13px;
+}
+
+.tenant-property-location svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.tenant-property-description {
+  color: #64756e;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0 0 20px;
+}
+
+.tenant-property-contact-sections {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  border-top: 1px solid #edf0ee;
+  padding-top: 19px;
+}
+
+.tenant-contact-section {
+  min-width: 0;
+}
+
+.tenant-contact-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #123b35;
+  margin-bottom: 13px;
+}
+
+.tenant-contact-heading h3 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.tenant-contact-details,
+.tenant-managers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.tenant-contact-details > p,
+.tenant-manager-item > p {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  color: #65766f;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.tenant-contact-details > p strong,
+.tenant-manager-item > strong {
+  color: #263b36;
+  font-size: 13px;
+}
+
+.tenant-contact-details svg,
+.tenant-manager-item svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.tenant-manager-item {
+  padding-bottom: 10px;
+  border-bottom: 1px solid #edf0ee;
+}
+
+.tenant-manager-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.tenant-no-contact {
+  color: #89958f;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.tenant-properties-loading,
+.tenant-properties-empty,
+.tenant-properties-error {
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  color: #71817b;
+}
+
+.tenant-properties-empty h2 {
+  margin: 5px 0 0;
+  color: #123b35;
+}
+
+.tenant-properties-empty p {
+  font-size: 14px;
+  margin: 0;
+}
+
+.tenant-properties-error {
+  color: #b42318;
+}
+
+.tenant-properties-error p {
+  margin: 0;
+}
+
+.tenant-properties-error button {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+  background: #123b35;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.loading-icon {
+  animation: tenant-properties-spin 1s linear infinite;
+}
+
+@keyframes tenant-properties-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 650px) {
+  .tenant-properties-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .tenant-property-contact-sections {
+    grid-template-columns: 1fr;
+  }
+
+  .tenant-property-card {
+    padding: 18px;
+  }
+}

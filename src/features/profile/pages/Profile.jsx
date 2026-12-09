@@ -1,6 +1,17 @@
 
 import { useEffect, useState } from "react";
-import { User, Mail, Phone, MapPin, Calendar, Shield, Edit, Save, X } from "lucide-react";
+import {
+    User,
+    Mail,
+    Phone,
+    MapPin,
+    Calendar,
+    Shield,
+    Edit,
+    Save,
+    X,
+    Users,
+} from "lucide-react";
 
 import { useAuth } from "../../auth/context/AuthContext";
 import { updateLandlordProfile } from "../../auth/services/authService";
@@ -9,6 +20,10 @@ import "./Profile.css";
 
 function Profile() {
     const { user, setUser } = useAuth();
+
+    const isLandlord = user?.role === "landlord";
+    const isTenant = user?.role === "tenant";
+    const canEditProfile = isLandlord || isTenant;
 
     const [isEditing, setIsEditing] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -19,14 +34,24 @@ function Profile() {
         full_name: "",
         phone: "",
         address: "",
+        emergency_contact: "",
     });
 
     useEffect(() => {
         if (user) {
             setFormData({
                 full_name: user.full_name || "",
-                phone: user.phone || "",
-                address: user.address || "",
+                phone:
+                    user.phone ||
+                    user.landlord_profile?.phone ||
+                    user.tenant_profile?.phone ||
+                    "",
+                address:
+                    user.address ||
+                    user.landlord_profile?.address ||
+                    "",
+                emergency_contact:
+                    user.tenant_profile?.emergency_contact || "",
             });
         }
     }, [user]);
@@ -43,8 +68,17 @@ function Profile() {
     function handleCancel() {
         setFormData({
             full_name: user.full_name || "",
-            phone: user.phone || "",
-            address: user.address || "",
+            phone:
+                user.phone ||
+                user.landlord_profile?.phone ||
+                user.tenant_profile?.phone ||
+                "",
+            address:
+                user.address ||
+                user.landlord_profile?.address ||
+                "",
+            emergency_contact:
+                user.tenant_profile?.emergency_contact || "",
         });
 
         setIsEditing(false);
@@ -73,19 +107,37 @@ function Profile() {
             return;
         }
 
-        if (formData.address.trim().length > 255) {
+        if (isLandlord && formData.address.trim().length > 255) {
             setError("Address cannot exceed 255 characters.");
+            return;
+        }
+
+        if (
+            isTenant &&
+            formData.emergency_contact.trim().length > 100
+        ) {
+            setError("Emergency contact cannot exceed 100 characters.");
             return;
         }
 
         try {
             setLoading(true);
 
-            const response = await updateLandlordProfile({
-                full_name: formData.full_name.trim(),
-                phone: formData.phone.trim(),
-                address: formData.address.trim(),
-            });
+            // Send only fields permitted for this account role.
+            const profileData = isLandlord
+                ? {
+                    full_name: formData.full_name.trim(),
+                    phone: formData.phone.trim(),
+                    address: formData.address.trim(),
+                }
+                : {
+                    full_name: formData.full_name.trim(),
+                    phone: formData.phone.trim(),
+                    emergency_contact:
+                        formData.emergency_contact.trim(),
+                };
+
+            const response = await updateLandlordProfile(profileData);
 
             setUser(response.user);
 
@@ -122,7 +174,7 @@ function Profile() {
                     <p>Manage your personal account information.</p>
                 </div>
 
-                {!isEditing && (
+                {canEditProfile && !isEditing && (
                     <button
                         className="profile-edit-button"
                         onClick={() => {
@@ -173,7 +225,11 @@ function Profile() {
                 <form onSubmit={handleSubmit}>
                     <div className="profile-section-heading">
                         <h3>Personal Information</h3>
-                        <p>Information associated with your account.</p>
+                        <p>
+                            {isTenant
+                                ? "Your registered tenant account information."
+                                : "Information associated with your account."}
+                        </p>
                     </div>
 
                     <div className="profile-fields">
@@ -205,7 +261,10 @@ function Profile() {
                                 value={user.email || ""}
                                 disabled
                             />
-                            <small>Email address cannot currently be changed.</small>
+
+                            <small>
+                                Email address cannot currently be changed.
+                            </small>
                         </div>
 
                         <div className="profile-field">
@@ -224,47 +283,75 @@ function Profile() {
                             />
                         </div>
 
-                        <div className="profile-field">
-                            <label htmlFor="address">
-                                <MapPin size={16} />
-                                Address
-                            </label>
+                        {isLandlord && (
+                            <div className="profile-field">
+                                <label htmlFor="address">
+                                    <MapPin size={16} />
+                                    Address
+                                </label>
 
-                            <input
-                                id="address"
-                                name="address"
-                                value={formData.address}
-                                onChange={handleChange}
-                                disabled={!isEditing || loading}
-                                placeholder="Enter your address"
-                            />
-                        </div>
+                                <input
+                                    id="address"
+                                    name="address"
+                                    value={formData.address}
+                                    onChange={handleChange}
+                                    disabled={!isEditing || loading}
+                                    placeholder="Enter your address"
+                                />
+                            </div>
+                        )}
+
+                        {isTenant && (
+                            <div className="profile-field">
+                                <label htmlFor="emergency_contact">
+                                    <Users size={16} />
+                                    Emergency Contact
+                                </label>
+
+                                <input
+                                    id="emergency_contact"
+                                    name="emergency_contact"
+                                    value={formData.emergency_contact}
+                                    onChange={handleChange}
+                                    disabled={!isEditing || loading}
+                                    placeholder="Enter emergency contact"
+                                />
+                            </div>
+                        )}
 
                         <div className="profile-field">
-                            <label>
+                            <label htmlFor="account_role">
                                 <Shield size={16} />
                                 Account Role
                             </label>
 
                             <input
+                                id="account_role"
                                 value={user.role?.replace("_", " ") || ""}
                                 disabled
                             />
                         </div>
 
                         <div className="profile-field">
-                            <label>
+                            <label htmlFor="created_at">
                                 <Calendar size={16} />
                                 Account Created
                             </label>
 
                             <input
+                                id="created_at"
                                 value={formatDate(user.created_at)}
                                 disabled
                             />
                         </div>
 
                     </div>
+
+                    {!canEditProfile && (
+                        <p className="profile-readonly-message">
+                            Your account profile is currently read-only.
+                        </p>
+                    )}
 
                     {isEditing && (
                         <div className="profile-form-actions">

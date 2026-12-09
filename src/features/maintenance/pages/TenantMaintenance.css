@@ -1,0 +1,477 @@
+
+.tenant-maintenance {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* ==========================================
+   PAGE HEADER
+========================================== */
+
+.tenant-maintenance-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.tenant-maintenance-header h2 {
+  color: var(--color-text);
+  font-size: 23px;
+  margin: 8px 0;
+}
+
+.tenant-maintenance-header p {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  margin: 0;
+}
+
+/* ==========================================
+   BUTTONS
+========================================== */
+
+.tenant-maintenance-primary-button,
+.tenant-maintenance-cancel-button,
+.tenant-maintenance-refresh-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 8px;
+  padding: 11px 15px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.tenant-maintenance-primary-button {
+  background: var(--color-primary);
+  color: white;
+  border: 1px solid var(--color-primary);
+}
+
+.tenant-maintenance-primary-button:hover:not(:disabled) {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.tenant-maintenance-primary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tenant-maintenance-cancel-button {
+  background: var(--color-background);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+.tenant-maintenance-cancel-button:hover:not(:disabled) {
+  background: var(--color-surface);
+}
+
+.tenant-maintenance-refresh-button {
+  background: var(--color-background);
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+}
+
+.tenant-maintenance-refresh-button:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+/* ==========================================
+   SUCCESS AND ERROR MESSAGES
+========================================== */
+
+.tenant-maintenance-success,
+.tenant-maintenance-error-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 15px;
+  border-radius: 9px;
+  font-size: 11px;
+}
+
+.tenant-maintenance-success {
+  color: #21865a;
+  background: #e8f5ed;
+  border: 1px solid #cce9d8;
+}
+
+.tenant-maintenance-error-message {
+  color: #b64b4b;
+  background: #fdeaea;
+  border: 1px solid #f4cece;
+  margin-bottom: 18px;
+}
+
+.tenant-maintenance-success p {
+  margin: 0;
+}
+
+/* ==========================================
+   FORM SECTION
+========================================== */
+
+.tenant-maintenance-form-section {
+  animation: maintenance-appear 0.2s ease;
+}
+
+.tenant-maintenance-form {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+  max-width: 850px;
+}
+
+.tenant-maintenance-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tenant-maintenance-field label {
+  color: var(--color-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tenant-maintenance-field input,
+.tenant-maintenance-field select,
+.tenant-maintenance-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 13px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 11px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.tenant-maintenance-field input:focus,
+.tenant-maintenance-field select:focus,
+.tenant-maintenance-field textarea:focus {
+  border-color: var(--color-primary);
+}
+
+.tenant-maintenance-field textarea {
+  resize: vertical;
+  min-height: 110px;
+}
+
+.tenant-maintenance-field input::placeholder,
+.tenant-maintenance-field textarea::placeholder {
+  color: var(--color-text-muted);
+  opacity: 0.8;
+}
+
+.tenant-maintenance-field > span {
+  color: var(--color-text-muted);
+  font-size: 10px;
+}
+
+.tenant-maintenance-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.tenant-maintenance-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding-top: 17px;
+  border-top: 1px solid var(--color-border);
+}
+
+.spinning {
+  animation: maintenance-spin 0.8s linear infinite;
+}
+
+/* ==========================================
+   SEARCH AND FILTER TOOLBAR
+========================================== */
+
+.tenant-maintenance-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+.tenant-maintenance-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-background);
+  color: var(--color-text-muted);
+}
+
+.tenant-maintenance-search input {
+  width: 100%;
+  padding: 11px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 11px;
+}
+
+.tenant-maintenance-search input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.tenant-maintenance-filter {
+  min-width: 145px;
+  padding: 11px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 11px;
+  outline: none;
+  cursor: pointer;
+}
+
+/* ==========================================
+   REQUEST LIST
+========================================== */
+
+.tenant-maintenance-request-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.tenant-maintenance-request-card {
+  padding: 19px;
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  background: var(--color-surface);
+  transition: box-shadow 0.2s ease;
+}
+
+.tenant-maintenance-request-card:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.tenant-maintenance-request-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tenant-maintenance-request-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.tenant-maintenance-request-title h3 {
+  color: var(--color-text);
+  font-size: 13px;
+  margin: 0 0 6px;
+}
+
+.tenant-maintenance-request-title span {
+  color: var(--color-text-muted);
+  font-size: 10px;
+  text-transform: capitalize;
+}
+
+.tenant-maintenance-description {
+  color: var(--color-text-muted);
+  font-size: 11px;
+  line-height: 1.7;
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   REQUEST INFORMATION
+========================================== */
+
+.tenant-maintenance-request-information {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tenant-maintenance-request-information > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-text-muted);
+  font-size: 10px;
+}
+
+.tenant-maintenance-request-information svg {
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   REQUEST FOOTER
+========================================== */
+
+.tenant-maintenance-request-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding-top: 14px;
+}
+
+.tenant-maintenance-request-footer > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tenant-maintenance-request-footer span {
+  color: var(--color-text-muted);
+  font-size: 9px;
+}
+
+.tenant-maintenance-request-footer strong {
+  color: var(--color-text);
+  font-size: 10px;
+}
+
+/* ==========================================
+   RESOLUTION NOTES
+========================================== */
+
+.tenant-maintenance-resolution {
+  margin-top: 16px;
+  padding: 15px;
+  background: #e8f5ed;
+  border: 1px solid #cce9d8;
+  border-radius: 9px;
+}
+
+.tenant-maintenance-resolution > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #21865a;
+}
+
+.tenant-maintenance-resolution strong {
+  font-size: 11px;
+}
+
+.tenant-maintenance-resolution p {
+  color: #356b4e;
+  font-size: 11px;
+  line-height: 1.7;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+
+.tenant-maintenance-resolution > span {
+  color: #43815d;
+  font-size: 9px;
+}
+
+/* ==========================================
+   ANIMATIONS
+========================================== */
+
+@keyframes maintenance-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes maintenance-appear {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 650px) {
+  .tenant-maintenance-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .tenant-maintenance-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .tenant-maintenance-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .tenant-maintenance-filter {
+    width: 100%;
+  }
+
+  .tenant-maintenance-request-information {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tenant-maintenance-request-footer {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .tenant-maintenance-header h2 {
+    font-size: 19px;
+  }
+
+  .tenant-maintenance-request-card {
+    padding: 14px;
+  }
+
+  .tenant-maintenance-request-heading {
+    flex-wrap: wrap;
+  }
+
+  .tenant-maintenance-request-heading > .tenant-status {
+    margin-left: 49px;
+  }
+
+  .tenant-maintenance-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .tenant-maintenance-form-actions button {
+    width: 100%;
+  }
+}

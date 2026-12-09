@@ -80,8 +80,6 @@ export async function loginUser(credentials) {
         credentials
     );
 
-    // Login regenerates the session.
-    // Obtain a fresh CSRF token for the new session.
     csrfToken = null;
 
     return data;
@@ -116,6 +114,19 @@ export async function getCurrentUser() {
 // ==========================================
 
 export async function updateLandlordProfile(profileData) {
+    return sendRequest(
+        "/auth/profile",
+        "PATCH",
+        profileData
+    );
+}
+
+
+// ==========================================
+// UPDATE PROPERTY MANAGER PROFILE
+// ==========================================
+
+export async function updatePropertyManagerProfile(profileData) {
     return sendRequest(
         "/auth/profile",
         "PATCH",

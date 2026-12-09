@@ -468,6 +468,208 @@
   margin: 0;
 }
 
+/* =================================
+   MANAGER PROFILE EDIT MODAL
+================================= */
+
+.profile-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.profile-modal {
+  width: 100%;
+  max-width: 470px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 15px;
+  padding: 26px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  animation: profileModalAppear 0.2s ease;
+}
+
+@keyframes profileModalAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.profile-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.profile-modal-header h3 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.profile-modal-header p {
+  margin: 7px 0 0;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.profile-modal-close {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-background);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.profile-modal-close:hover {
+  background: var(--color-border);
+  color: var(--color-text);
+}
+
+.profile-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.profile-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-form-group label {
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.profile-form-group input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 13px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  outline: none;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 13px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.profile-form-group input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(34, 120, 95, 0.1);
+}
+
+.profile-form-group input:disabled {
+  background: var(--color-background);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.profile-form-group input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.profile-form-error,
+.profile-form-success {
+  padding: 11px 13px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.profile-form-error {
+  background: #fdeaea;
+  color: #c74b4b;
+  border: 1px solid #f5cccc;
+}
+
+.profile-form-success {
+  background: #e8f5ed;
+  color: #21865a;
+  border: 1px solid #c9e9d5;
+}
+
+.profile-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 5px;
+}
+
+.profile-cancel-button,
+.profile-save-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 10px 17px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.profile-cancel-button {
+  background: var(--color-background);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+.profile-cancel-button:hover {
+  background: var(--color-border);
+}
+
+.profile-save-button {
+  background: var(--color-primary);
+  color: white;
+  border: none;
+}
+
+.profile-save-button:hover {
+  background: var(--color-accent);
+}
+
+.profile-save-button:disabled,
+.profile-cancel-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =================================
+   RESPONSIVE DASHBOARD
+================================= */
+
 @media (max-width: 1100px) {
   .dashboard-statistics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -517,5 +719,24 @@
 
   .payment-details span {
     max-width: 130px;
+  }
+
+  .profile-modal-overlay {
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .profile-modal {
+    padding: 20px;
+    margin: 10px 0;
+  }
+
+  .profile-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .profile-cancel-button,
+  .profile-save-button {
+    width: 100%;
   }
 }

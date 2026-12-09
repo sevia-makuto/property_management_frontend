@@ -58,7 +58,7 @@ function UnitDetails() {
 
                 const [unitResponse, propertiesResponse] =
                     await Promise.all([
-                        sendRequest(`/${id}`),
+                        sendRequest(`/units/${id}`),
                         sendRequest("/properties?status=all"),
                     ]);
 

@@ -9,65 +9,86 @@ import {
   CreditCard,
   Settings,
   HelpCircle,
-  ChevronDown,
   House,
+  Wrench,
+  UserRound,
+  Receipt,
 } from "lucide-react";
 
 import { NavLink } from "react-router-dom";
+import { useAuth } from "../../features/auth/context/AuthContext";
 import "./Sidebar.css";
 
-const navigationGroups = [
+const landlordNavigation = [
   {
     title: "WORKSPACE",
     items: [
-      {
-        name: "Dashboard",
-        path: "/dashboard",
-        icon: LayoutDashboard,
-      },
-      {
-        name: "Properties",
-        path: "/properties",
-        icon: Building2,
-      },
-      {
-        name: "Units",
-        path: "/units",
-        icon: Home,
-      },
+      { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
+      { name: "Properties", path: "/properties", icon: Building2 },
+      { name: "Units", path: "/units", icon: Home },
     ],
   },
   {
     title: "MANAGEMENT",
     items: [
-      {
-        name: "Tenants",
-        path: "/tenants",
-        icon: Users,
-      },
-      {
-        name: "Managers",
-        path: "/managers",
-        icon: UserCog,
-      },
-      {
-        name: "Leases",
-        path: "/leases",
-        icon: FileText,
-      },
-      {
-        name: "Payments",
-        path: "/payments",
-        icon: CreditCard,
-      },
+      { name: "Tenants", path: "/tenants", icon: Users },
+      { name: "Managers", path: "/managers", icon: UserCog },
+      { name: "Leases", path: "/leases", icon: FileText },
+      { name: "Payments", path: "/payments", icon: CreditCard },
+      { name: "Maintenance", path: "/maintenance", icon: Wrench },
     ],
   },
 ];
 
+const tenantNavigation = [
+  {
+    title: "MY ACCOUNT",
+    items: [
+      { name: "Dashboard", path: "/tenant/dashboard", icon: LayoutDashboard },
+      { name: "My Properties", path: "/tenant/properties", icon: Building2 },
+      { name: "My Leases", path: "/tenant/leases", icon: FileText },
+    ],
+  },
+  {
+    title: "TENANCY",
+    items: [
+      { name: "Rent Charges", path: "/tenant/rent-charges", icon: Receipt },
+      { name: "Payments", path: "/tenant/payments", icon: CreditCard },
+      { name: "Maintenance", path: "/tenant/maintenance", icon: Wrench },
+    ],
+  },
+];
+
+function getInitials(name) {
+  return (name || "User")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("");
+}
+
 function Sidebar() {
+  const { user } = useAuth();
+
+  const isTenant = user?.role === "tenant";
+
+  const navigationGroups = isTenant
+    ? tenantNavigation
+    : landlordNavigation;
+
+  const displayName =
+    user?.full_name ||
+    user?.tenant_profile?.full_name ||
+    user?.landlord_profile?.full_name ||
+    "Account User";
+
+  const roleLabel = user?.role
+    ? user.role.replaceAll("_", " ")
+    : "User";
+
   return (
     <aside className="sidebar">
-      {/* Brand */}
       <div className="sidebar-brand">
         <div className="brand-icon">
           <House size={23} />
@@ -79,7 +100,6 @@ function Sidebar() {
         </div>
       </div>
 
-      {/* Navigation */}
       <nav className="sidebar-navigation">
         {navigationGroups.map((group) => (
           <div className="navigation-group" key={group.title}>
@@ -92,6 +112,10 @@ function Sidebar() {
                 <NavLink
                   to={item.path}
                   key={item.name}
+                  end={
+                    item.path === "/dashboard" ||
+                    item.path === "/tenant/dashboard"
+                  }
                   className={({ isActive }) =>
                     `navigation-link ${isActive ? "active" : ""}`
                   }
@@ -105,8 +129,12 @@ function Sidebar() {
         ))}
       </nav>
 
-      {/* Bottom navigation */}
       <div className="sidebar-bottom">
+        <NavLink to="/profile" className="navigation-link">
+          <UserRound size={19} />
+          <span>My Profile</span>
+        </NavLink>
+
         <NavLink to="/settings" className="navigation-link">
           <Settings size={19} />
           <span>Settings</span>
@@ -118,14 +146,14 @@ function Sidebar() {
         </NavLink>
 
         <div className="sidebar-profile">
-          <div className="profile-avatar">SM</div>
-
-          <div className="profile-details">
-            <strong>Account User</strong>
-            <span>Landlord</span>
+          <div className="profile-avatar">
+            {getInitials(displayName)}
           </div>
 
-          <ChevronDown size={17} />
+          <div className="profile-details">
+            <strong>{displayName}</strong>
+            <span>{roleLabel}</span>
+          </div>
         </div>
       </div>
     </aside>

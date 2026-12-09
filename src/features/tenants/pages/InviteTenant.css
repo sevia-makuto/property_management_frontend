@@ -1,0 +1,245 @@
+
+.invite-tenant-page {
+  padding: 28px;
+  color: #263b37;
+}
+
+.invite-tenant-header {
+  margin-bottom: 28px;
+}
+
+.invite-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  color: #123b35;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 20px;
+  padding: 0;
+}
+
+.invite-tenant-header h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  color: #123b35;
+}
+
+.invite-tenant-header p {
+  margin: 0;
+  color: #71817c;
+}
+
+.invite-tenant-card {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 32px;
+  background: #fff;
+  border: 1px solid #e5ebe8;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(18, 59, 53, 0.05);
+}
+
+.invite-tenant-icon {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eaf2ef;
+  color: #123b35;
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+
+.invite-tenant-card h2 {
+  margin: 0 0 8px;
+  color: #123b35;
+  font-size: 21px;
+}
+
+.invite-card-description {
+  color: #71817c;
+  line-height: 1.6;
+  margin: 0 0 26px;
+}
+
+.invite-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 20px;
+}
+
+.invite-form-group label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #344b45;
+}
+
+.invite-form-group input,
+.invite-form-group select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #dce5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #263b37;
+  font-size: 14px;
+  outline: none;
+}
+
+.invite-form-group input:focus,
+.invite-form-group select:focus {
+  border-color: #123b35;
+  box-shadow: 0 0 0 3px rgba(18, 59, 53, 0.08);
+}
+
+.invite-form-group input:disabled,
+.invite-form-group select:disabled {
+  background: #f4f6f5;
+  cursor: not-allowed;
+}
+
+.invite-form-group small {
+  color: #b45309;
+  line-height: 1.5;
+}
+
+.invite-submit-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #123b35;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.invite-submit-button:hover:not(:disabled) {
+  background: #1b5148;
+}
+
+.invite-submit-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.invite-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.invite-error {
+  color: #a12b2b;
+  background: #fff0f0;
+  border: 1px solid #f5d1d1;
+}
+
+.invite-success {
+  color: #17613d;
+  background: #edf8f1;
+  border: 1px solid #ccebd7;
+}
+
+.invite-token-section {
+  margin-top: 24px;
+  padding: 18px;
+  border: 1px solid #dce5e1;
+  border-radius: 9px;
+  background: #f8faf9;
+}
+
+.invite-token-section h3 {
+  margin: 0 0 8px;
+  color: #123b35;
+  font-size: 16px;
+}
+
+.invite-token-section p {
+  margin: 0 0 14px;
+  color: #71817c;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.invite-token-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #dce5e1;
+  border-radius: 7px;
+}
+
+.invite-token-box code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #344b45;
+  font-size: 12px;
+}
+
+.invite-token-box button {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: #eaf2ef;
+  color: #123b35;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.invite-information {
+  margin-top: 22px;
+  padding: 13px 14px;
+  border-radius: 8px;
+  background: #f4f6f5;
+  color: #64736e;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.invite-information strong {
+  color: #344b45;
+}
+
+@media (max-width: 600px) {
+  .invite-tenant-page {
+    padding: 18px;
+  }
+
+  .invite-tenant-card {
+    padding: 22px;
+  }
+
+  .invite-tenant-header h1 {
+    font-size: 24px;
+  }
+
+  .invite-token-box {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
