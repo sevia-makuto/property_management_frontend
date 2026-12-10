@@ -1,7 +1,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-    Home,
+  Home,
   Wrench,
   Plus,
   RefreshCw,
@@ -20,6 +20,7 @@ import { sendRequest } from "../../../services/api";
 import {
   getMyMaintenanceRequests,
   createMaintenanceRequest,
+  verifyMaintenanceRequest,
 } from "../services/maintenanceService";
 
 import "./TenantMaintenance.css";
@@ -80,6 +81,11 @@ function TenantMaintenance() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
+  // Tenant verification state
+  const [verificationReasons, setVerificationReasons] = useState({});
+  const [verificationLoadingId, setVerificationLoadingId] = useState(null);
+  const [verificationError, setVerificationError] = useState("");
+
   // ==========================================
   // LOAD MAINTENANCE REQUESTS AND ACTIVE LEASES
   // ==========================================
@@ -113,10 +119,7 @@ function TenantMaintenance() {
 
       setFormData((previous) => ({
         ...previous,
-        lease_id:
-          previous.lease_id ||
-          active[0]?.id ||
-          "",
+        lease_id: previous.lease_id || active[0]?.id || "",
       }));
     } catch (err) {
       setError(
@@ -177,6 +180,61 @@ function TenantMaintenance() {
       );
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  // ==========================================
+  // TENANT VERIFICATION
+  // ==========================================
+
+  function handleVerificationReasonChange(requestId, value) {
+    setVerificationReasons((previous) => ({
+      ...previous,
+      [requestId]: value,
+    }));
+  }
+
+  async function handleVerifyRequest(requestId, decision) {
+    try {
+      setVerificationError("");
+      setSuccessMessage("");
+
+      const reason = verificationReasons[requestId]?.trim() || "";
+
+      if (decision === "not_fixed" && reason.length < 5) {
+        setVerificationError(
+          "Please explain why the repair is not fixed. Enter at least 5 characters."
+        );
+        return;
+      }
+
+      setVerificationLoadingId(requestId);
+
+      await verifyMaintenanceRequest(
+        requestId,
+        decision,
+        decision === "not_fixed" ? reason : undefined
+      );
+
+      const data = await getMyMaintenanceRequests();
+      setRequests(data.requests || []);
+
+      setVerificationReasons((previous) => ({
+        ...previous,
+        [requestId]: "",
+      }));
+
+      setSuccessMessage(
+        decision === "confirm"
+          ? "Thank you. You have confirmed the repair. The request is now closed."
+          : "Your report has been submitted. The request has returned to in-progress status."
+      );
+    } catch (err) {
+      setVerificationError(
+        err.message || "Unable to submit your verification."
+      );
+    } finally {
+      setVerificationLoadingId(null);
     }
   }
 
@@ -308,6 +366,15 @@ function TenantMaintenance() {
         <div className="tenant-maintenance-success">
           <CheckCircle2 size={18} />
           <p>{successMessage}</p>
+        </div>
+      )}
+
+      {/* VERIFICATION ERROR */}
+
+      {verificationError && (
+        <div className="tenant-maintenance-error-message">
+          <AlertCircle size={17} />
+          <span>{verificationError}</span>
         </div>
       )}
 
@@ -709,20 +776,129 @@ function TenantMaintenance() {
 
                 </div>
 
+                {/* MANAGER'S COMPLETION REPORT */}
+
                 {request.resolution_notes && (
                   <div className="tenant-maintenance-resolution">
                     <div>
                       <CheckCircle2 size={17} />
-                      <strong>Resolution Notes</strong>
+                      <strong>Manager's Completion Report</strong>
                     </div>
 
                     <p>{request.resolution_notes}</p>
 
                     {request.resolved_at && (
                       <span>
-                        Resolved on {formatDate(request.resolved_at)}
+                        Report submitted on {formatDate(request.resolved_at)}
                       </span>
                     )}
+                  </div>
+                )}
+
+                {/* TENANT VERIFICATION ACTIONS */}
+
+                {request.status === "resolved" && (
+                  <div className="tenant-verification-section">
+
+                    <div className="tenant-verification-heading">
+                      <h4>Verify the Repair</h4>
+
+                      <p>
+                        The manager has reported this repair as completed.
+                        Please inspect the work before confirming.
+                      </p>
+                    </div>
+
+                    <div className="tenant-verification-actions">
+
+                      <button
+                        type="button"
+                        className="tenant-verification-confirm-button"
+                        onClick={() =>
+                          handleVerifyRequest(request.id, "confirm")
+                        }
+                        disabled={verificationLoadingId !== null}
+                      >
+                        {verificationLoadingId === request.id ? (
+                          <>
+                            <RefreshCw size={16} className="spinning" />
+                            Processing...
+                          </>
+                        ) : (
+                          <>
+                            <CheckCircle2 size={16} />
+                            Confirm Repair
+                          </>
+                        )}
+                      </button>
+
+                    </div>
+
+                    <div className="tenant-verification-rejection">
+
+                      <label htmlFor={`verification-reason-${request.id}`}>
+                        If the repair is not fixed, explain why:
+                      </label>
+
+                      <textarea
+                        id={`verification-reason-${request.id}`}
+                        value={verificationReasons[request.id] || ""}
+                        onChange={(event) =>
+                          handleVerificationReasonChange(
+                            request.id,
+                            event.target.value
+                          )
+                        }
+                        placeholder="Explain what is still wrong..."
+                        rows={3}
+                        maxLength={1000}
+                        disabled={verificationLoadingId !== null}
+                      />
+
+                      <button
+                        type="button"
+                        className="tenant-verification-reject-button"
+                        onClick={() =>
+                          handleVerifyRequest(request.id, "not_fixed")
+                        }
+                        disabled={verificationLoadingId !== null}
+                      >
+                        {verificationLoadingId === request.id ? (
+                          <>
+                            <RefreshCw size={16} className="spinning" />
+                            Processing...
+                          </>
+                        ) : (
+                          <>
+                            <AlertCircle size={16} />
+                            Report Not Fixed
+                          </>
+                        )}
+                      </button>
+
+                    </div>
+
+                  </div>
+                )}
+
+                {/* CLOSED REQUEST MESSAGE */}
+
+                {request.status === "closed" && (
+                  <div className="tenant-maintenance-closed-message">
+                    <CheckCircle2 size={18} />
+
+                    <div>
+                      <strong>Repair confirmed</strong>
+                      <p>
+                        You confirmed that this maintenance issue was fixed.
+                      </p>
+
+                      {request.closed_at && (
+                        <span>
+                          Closed on {formatDate(request.closed_at)}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 )}
 

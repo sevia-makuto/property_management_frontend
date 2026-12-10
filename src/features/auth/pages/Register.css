@@ -1,0 +1,149 @@
+
+.register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.register-form label {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.register-optional {
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.register-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  height: 46px;
+  border: 1px solid #dbe2df;
+  border-radius: 8px;
+  color: #64748b;
+}
+
+.register-input-wrapper:focus-within {
+  border-color: #123b35;
+  box-shadow: 0 0 0 3px rgba(18, 59, 53, 0.08);
+}
+
+.register-input-wrapper input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #1e293b;
+  font-size: 13px;
+}
+
+.register-input-wrapper input::placeholder {
+  color: #94a3b8;
+}
+
+.register-password-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.register-hint {
+  margin: 0 0 5px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.register-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 8px;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: #123b35;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.register-submit:hover {
+  background: #1b5148;
+}
+
+.register-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.register-error {
+  padding: 12px;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.register-login {
+  margin-top: 12px;
+  color: #64748b;
+  font-size: 12px;
+  text-align: center;
+}
+
+.register-login a {
+  color: #123b35;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.register-login a:hover {
+  text-decoration: underline;
+}
+
+.register-success {
+  padding: 15px 0;
+  color: #123b35;
+  text-align: center;
+}
+
+.register-success > svg {
+  margin-bottom: 12px;
+}
+
+.register-success h3 {
+  font-size: 18px;
+}
+
+.register-success p {
+  margin: 12px 0 20px;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.register-login-link {
+  margin-top: 20px;
+}
+
+@media (max-width: 480px) {
+  .register-input-wrapper {
+    height: 44px;
+  }
+}

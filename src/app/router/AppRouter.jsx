@@ -11,6 +11,11 @@ import { useAuth } from "../../features/auth/context/AuthContext";
 import AppLayout from "../../layouts/AppLayout";
 import ProtectedRoute from "../../features/auth/components/ProtectedRoute";
 
+import Login from "../../features/auth/pages/Login";
+import Register from "../../features/auth/pages/Register";
+import ForgotPassword from "../../features/auth/pages/ForgotPassword";
+import ResetPassword from "../../features/auth/pages/ResetPassword";
+
 import Dashboard from "../../features/dashboard/Dashboard";
 import TenantDashboard from "../../features/tenants/pages/TenantDashboard";
 import TenantProperties from "../../features/tenants/pages/TenantProperties";
@@ -44,8 +49,7 @@ import Leases from "../../features/leases/pages/Leases";
 import AddLease from "../../features/leases/pages/AddLease";
 import LeaseDetails from "../../features/leases/pages/LeaseDetails";
 
-import Login from "../../features/auth/pages/Login";
-import ResetPassword from "../../features/auth/pages/ResetPassword";
+
 
 
 import Settings from "../../features/settings/Settings";
@@ -112,12 +116,19 @@ function AppRouter() {
       <Routes>
         {/* PUBLIC ROUTES */}
 
-        <Route path="/login" element={<Login />} />
+           <Route path="/login" element={<Login />} />
 
-        <Route
-          path="/reset-password"
-          element={<ResetPassword />}
-        />
+              <Route path="/register" element={<Register />} />
+
+              <Route
+                path="/forgot-password"
+                element={<ForgotPassword />}
+              />
+
+              <Route
+                path="/reset-password"
+                element={<ResetPassword />}
+              />
 
         <Route
           path="/tenant-invitations/accept"

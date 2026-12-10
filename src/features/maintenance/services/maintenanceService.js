@@ -84,3 +84,22 @@ export async function updateMaintenanceStatus(
     body: JSON.stringify(requestBody),
   });
 }
+
+
+
+
+
+
+export async function verifyMaintenanceRequest(
+  requestId,
+  decision,
+  reason
+) {
+  return sendRequest(`/maintenance/requests/${requestId}/verify`, {
+    method: "PATCH",
+    body: JSON.stringify({
+      decision,
+      ...(reason ? { reason } : {}),
+    }),
+  });
+}

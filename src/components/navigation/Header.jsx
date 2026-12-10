@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
     Search,
@@ -8,10 +8,20 @@ import {
     Menu,
     LogOut,
     UserRound,
+    CheckCheck,
+    LoaderCircle,
+    BellRing,
 } from "lucide-react";
 
 import { useAuth } from "../../features/auth/context/AuthContext";
 import { logoutUser } from "../../features/auth/services/authService";
+
+import {
+    getNotifications,
+    getUnreadNotificationCount,
+    markNotificationAsRead,
+    markAllNotificationsAsRead,
+} from "../../features/notifications/services/notificationService";
 
 import "./Header.css";
 
@@ -20,8 +30,17 @@ function Header({ onMenuClick }) {
     const { user, setUser } = useAuth();
 
     const [profileOpen, setProfileOpen] = useState(false);
+    const [notificationsOpen, setNotificationsOpen] = useState(false);
+
     const [loggingOut, setLoggingOut] = useState(false);
     const [error, setError] = useState("");
+
+    const [notifications, setNotifications] = useState([]);
+    const [unreadCount, setUnreadCount] = useState(0);
+
+    const [loadingNotifications, setLoadingNotifications] = useState(false);
+    const [notificationError, setNotificationError] = useState("");
+    const [markingAllRead, setMarkingAllRead] = useState(false);
 
     const fullName = user?.full_name || "Account User";
 
@@ -37,11 +56,180 @@ function Header({ onMenuClick }) {
         ? user.role.replaceAll("_", " ")
         : "User";
 
+    // ==========================================
+    // LOAD UNREAD NOTIFICATION COUNT
+    // ==========================================
+
+    useEffect(() => {
+        if (!user) {
+            setUnreadCount(0);
+            setNotifications([]);
+            return;
+        }
+
+        let active = true;
+
+        async function loadUnreadCount() {
+            try {
+                const result = await getUnreadNotificationCount();
+
+                if (active) {
+                    setUnreadCount(result.unread_count || 0);
+                }
+            } catch (err) {
+                console.error(
+                    "Unable to load unread notification count:",
+                    err.message
+                );
+            }
+        }
+
+        loadUnreadCount();
+
+        return () => {
+            active = false;
+        };
+    }, [user]);
+
+    // ==========================================
+    // LOAD NOTIFICATIONS
+    // ==========================================
+
+    async function loadNotifications() {
+        try {
+            setLoadingNotifications(true);
+            setNotificationError("");
+
+            const result = await getNotifications({
+                limit: 20,
+                offset: 0,
+            });
+
+            setNotifications(result.notifications || []);
+
+            const countResult = await getUnreadNotificationCount();
+
+            setUnreadCount(countResult.unread_count || 0);
+
+        } catch (err) {
+            setNotificationError(
+                err.message || "Unable to load notifications."
+            );
+        } finally {
+            setLoadingNotifications(false);
+        }
+    }
+
+    // ==========================================
+    // OPEN NOTIFICATION DROPDOWN
+    // ==========================================
+
+    function handleNotificationToggle() {
+        const willOpen = !notificationsOpen;
+
+        setNotificationsOpen(willOpen);
+        setProfileOpen(false);
+
+        if (willOpen) {
+            loadNotifications();
+        }
+    }
+
+    // ==========================================
+    // MARK ONE NOTIFICATION AS READ
+    // ==========================================
+
+    async function handleNotificationClick(notification) {
+        try {
+            if (!notification.is_read) {
+                await markNotificationAsRead(notification.id);
+
+                setNotifications((previous) =>
+                    previous.map((item) =>
+                        item.id === notification.id
+                            ? { ...item, is_read: true }
+                            : item
+                    )
+                );
+
+                setUnreadCount((previous) =>
+                    Math.max(0, previous - 1)
+                );
+            }
+
+            setNotificationsOpen(false);
+
+            if (notification.action_url) {
+                navigate(notification.action_url);
+            }
+
+        } catch (err) {
+            setNotificationError(
+                err.message || "Unable to open notification."
+            );
+        }
+    }
+
+    // ==========================================
+    // MARK ALL NOTIFICATIONS AS READ
+    // ==========================================
+
+    async function handleMarkAllRead() {
+        try {
+            setMarkingAllRead(true);
+            setNotificationError("");
+
+            await markAllNotificationsAsRead();
+
+            setNotifications((previous) =>
+                previous.map((item) => ({
+                    ...item,
+                    is_read: true,
+                }))
+            );
+
+            setUnreadCount(0);
+
+        } catch (err) {
+            setNotificationError(
+                err.message || "Unable to mark notifications as read."
+            );
+        } finally {
+            setMarkingAllRead(false);
+        }
+    }
+
+    // ==========================================
+    // FORMAT NOTIFICATION DATE
+    // ==========================================
+
+    function formatNotificationDate(date) {
+        if (!date) {
+            return "";
+        }
+
+        const parsedDate = new Date(date);
+
+        if (Number.isNaN(parsedDate.getTime())) {
+            return "";
+        }
+
+        return parsedDate.toLocaleString();
+    }
+
+    // ==========================================
+    // PROFILE NAVIGATION
+    // ==========================================
+
     function handleProfileNavigation() {
         setProfileOpen(false);
         setError("");
         navigate("/profile");
     }
+
+    // ==========================================
+    // LOGOUT
+    // ==========================================
 
     async function handleLogout() {
         setError("");
@@ -98,13 +286,126 @@ function Header({ onMenuClick }) {
                     <span className="search-shortcut">⌘ K</span>
                 </div>
 
-                <button
-                    className="notification-button"
-                    aria-label="Notifications"
-                >
-                    <Bell size={20} />
-                    <span className="notification-indicator"></span>
-                </button>
+                {/* NOTIFICATION BUTTON AND DROPDOWN */}
+
+                <div className="header-notification-container">
+
+                    <button
+                        className="notification-button"
+                        onClick={handleNotificationToggle}
+                        aria-label={`Notifications, ${unreadCount} unread`}
+                        aria-expanded={notificationsOpen}
+                    >
+                        <Bell size={20} />
+
+                        {unreadCount > 0 && (
+                            <span className="notification-indicator">
+                                {unreadCount > 99 ? "99+" : unreadCount}
+                            </span>
+                        )}
+                    </button>
+
+                    {notificationsOpen && (
+                        <div className="header-notification-menu">
+
+                            <div className="notification-menu-header">
+                                <div>
+                                    <h3>Notifications</h3>
+                                    <span>
+                                        {unreadCount} unread
+                                    </span>
+                                </div>
+
+                                {unreadCount > 0 && (
+                                    <button
+                                        className="mark-all-read-button"
+                                        onClick={handleMarkAllRead}
+                                        disabled={markingAllRead}
+                                    >
+                                        <CheckCheck size={15} />
+
+                                        {markingAllRead
+                                            ? "Updating..."
+                                            : "Mark all read"}
+                                    </button>
+                                )}
+                            </div>
+
+                            {notificationError && (
+                                <p
+                                    className="notification-error"
+                                    role="alert"
+                                >
+                                    {notificationError}
+                                </p>
+                            )}
+
+                            {loadingNotifications ? (
+                                <div className="notification-loading">
+                                    <LoaderCircle size={22} />
+                                    <span>Loading notifications...</span>
+                                </div>
+                            ) : notifications.length === 0 ? (
+                                <div className="notification-empty">
+                                    <BellRing size={30} />
+
+                                    <strong>No notifications yet</strong>
+
+                                    <span>
+                                        When something happens, your
+                                        notifications will appear here.
+                                    </span>
+                                </div>
+                            ) : (
+                                <div className="notification-list">
+
+                                    {notifications.map((notification) => (
+                                        <button
+                                            key={notification.id}
+                                            className={`notification-item ${
+                                                notification.is_read
+                                                    ? "read"
+                                                    : "unread"
+                                            }`}
+                                            onClick={() =>
+                                                handleNotificationClick(
+                                                    notification
+                                                )
+                                            }
+                                        >
+                                            <div className="notification-item-content">
+
+                                                <strong>
+                                                    {notification.title}
+                                                </strong>
+
+                                                <p>
+                                                    {notification.message}
+                                                </p>
+
+                                                <span>
+                                                    {formatNotificationDate(
+                                                        notification.created_at
+                                                    )}
+                                                </span>
+
+                                            </div>
+
+                                            {!notification.is_read && (
+                                                <span className="notification-unread-dot"></span>
+                                            )}
+                                        </button>
+                                    ))}
+
+                                </div>
+                            )}
+
+                        </div>
+                    )}
+
+                </div>
+
+                {/* USER PROFILE */}
 
                 <div className="header-profile-container">
 
@@ -112,6 +413,7 @@ function Header({ onMenuClick }) {
                         className="header-user"
                         onClick={() => {
                             setProfileOpen(!profileOpen);
+                            setNotificationsOpen(false);
                             setError("");
                         }}
                         aria-expanded={profileOpen}
@@ -160,7 +462,9 @@ function Header({ onMenuClick }) {
                                 disabled={loggingOut}
                             >
                                 <LogOut size={17} />
-                                {loggingOut ? "Signing out..." : "Logout"}
+                                {loggingOut
+                                    ? "Signing out..."
+                                    : "Logout"}
                             </button>
 
                         </div>

@@ -136,6 +136,57 @@ export async function updatePropertyManagerProfile(profileData) {
 
 
 // ==========================================
+// GET NOTIFICATION PREFERENCES
+// ==========================================
+
+export async function getNotificationPreferences() {
+    const response = await fetch(
+        `${API_BASE_URL}/settings/notifications`,
+        {
+            method: "GET",
+            credentials: "include",
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.message || "Failed to retrieve notification preferences"
+        );
+    }
+
+    return data;
+}
+
+
+// ==========================================
+// UPDATE NOTIFICATION PREFERENCES
+// ==========================================
+
+export async function updateNotificationPreferences(preferences) {
+    return sendRequest(
+        "/settings/notifications",
+        "PUT",
+        preferences
+    );
+}
+
+
+// ==========================================
+// CHANGE PASSWORD
+// ==========================================
+
+export async function changePassword(passwordData) {
+    return sendRequest(
+        "/auth/change-password",
+        "PUT",
+        passwordData
+    );
+}
+
+
+// ==========================================
 // LOGOUT USER
 // ==========================================
 

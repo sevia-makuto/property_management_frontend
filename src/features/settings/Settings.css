@@ -538,3 +538,106 @@
     font-size: 13px;
     line-height: 1.6;
 }
+
+/* ==========================================
+   SECURITY SETTINGS - PASSWORD INPUTS
+========================================== */
+
+.settings-password-input {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #ffffff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.settings-password-input:focus-within {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.settings-password-input input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    padding: 12px 14px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #111827;
+    font-size: 14px;
+}
+
+.settings-password-input input:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+.settings-password-input input::placeholder {
+    color: #9ca3af;
+}
+
+.settings-password-input button {
+    flex-shrink: 0;
+    padding: 10px 14px;
+    border: none;
+    background: transparent;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.settings-password-input button:hover {
+    color: #1d4ed8;
+}
+
+.settings-password-input button:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: -3px;
+    border-radius: 4px;
+}
+
+/* Password field helper text */
+
+.settings-security-email small {
+    display: block;
+    margin-top: 6px;
+    color: #6b7280;
+    font-size: 12px;
+}
+
+/* Spacing between password fields */
+
+.settings-security-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* Password visibility button alignment */
+
+.settings-password-input button:active {
+    transform: scale(0.97);
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 600px) {
+    .settings-password-input input {
+        padding: 11px 10px;
+        font-size: 13px;
+    }
+
+    .settings-password-input button {
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .settings-security-card {
+        padding: 16px;
+    }
+}

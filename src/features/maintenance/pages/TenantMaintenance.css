@@ -475,3 +475,249 @@
     width: 100%;
   }
 }
+
+/* ==========================================
+   MANAGER REPAIR ACTIONS
+========================================== */
+
+.maintenance-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 17px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.maintenance-action-button:hover {
+  background: #1d4ed8;
+}
+
+.maintenance-action-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.maintenance-resolution-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  margin-top: 12px;
+  border: 1px solid var(--color-border, #d1d5db);
+  border-radius: 9px;
+  background: var(--color-surface, #ffffff);
+  color: var(--color-text, #1f2937);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  resize: vertical;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.maintenance-resolution-input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.maintenance-resolution-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.maintenance-resolution-input::placeholder {
+  color: #9ca3af;
+}
+
+.maintenance-resolution-count {
+  margin-top: 6px;
+  color: var(--color-text-muted, #6b7280);
+  font-size: 11px;
+  text-align: right;
+}
+
+/* Repair action section spacing */
+.maintenance-detail-section .maintenance-action-button {
+  margin-bottom: 5px;
+}
+
+.maintenance-detail-section > p {
+  color: var(--color-text-muted, #6b7280);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 600px) {
+  .maintenance-action-button {
+    width: 100%;
+  }
+
+  .maintenance-resolution-input {
+    font-size: 14px;
+  }
+}
+
+
+/* ==========================================
+   TENANT REPAIR VERIFICATION
+========================================== */
+
+.tenant-verification-section {
+  margin-top: 18px;
+  padding: 17px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-background);
+}
+
+.tenant-verification-heading h4 {
+  margin: 0 0 7px;
+  color: var(--color-text);
+  font-size: 13px;
+}
+
+.tenant-verification-heading p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.tenant-verification-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.tenant-verification-confirm-button,
+.tenant-verification-reject-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 15px;
+  border: none;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.tenant-verification-confirm-button {
+  background: #21865a;
+  color: white;
+}
+
+.tenant-verification-confirm-button:hover:not(:disabled) {
+  background: #176b45;
+}
+
+.tenant-verification-reject-button {
+  background: #b64b4b;
+  color: white;
+}
+
+.tenant-verification-reject-button:hover:not(:disabled) {
+  background: #963838;
+}
+
+.tenant-verification-confirm-button:disabled,
+.tenant-verification-reject-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.tenant-verification-rejection {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.tenant-verification-rejection label {
+  color: var(--color-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tenant-verification-rejection textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.tenant-verification-rejection textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+.tenant-verification-rejection textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.tenant-maintenance-closed-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid #cce9d8;
+  border-radius: 9px;
+  background: #e8f5ed;
+  color: #21865a;
+}
+
+.tenant-maintenance-closed-message svg {
+  flex-shrink: 0;
+}
+
+.tenant-maintenance-closed-message strong {
+  font-size: 11px;
+}
+
+.tenant-maintenance-closed-message p {
+  margin: 6px 0;
+  color: #356b4e;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.tenant-maintenance-closed-message span {
+  color: #43815d;
+  font-size: 9px;
+}
+
+/* Mobile verification layout */
+
+@media (max-width: 600px) {
+  .tenant-verification-actions {
+    flex-direction: column;
+  }
+
+  .tenant-verification-confirm-button,
+  .tenant-verification-reject-button {
+    width: 100%;
+  }
+}
