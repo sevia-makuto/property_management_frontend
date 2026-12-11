@@ -10,6 +10,7 @@ import {
     Clock3,
     XCircle,
     ArrowUpRight,
+    Plus,
 } from "lucide-react";
 
 import { sendRequest } from "../../../services/authService";
@@ -81,9 +82,10 @@ function Leases() {
                 .join(" ")
                 .toLowerCase();
 
-            const matchesSearch = searchableText.includes(search);
-
-            return matchesStatus && matchesSearch;
+            return (
+                matchesStatus &&
+                searchableText.includes(search)
+            );
         });
     }, [leases, searchTerm, statusFilter]);
 
@@ -125,20 +127,37 @@ function Leases() {
         <div className="leases-page">
             <div className="leases-header">
                 <div>
-                    <span className="leases-eyebrow">PROPERTY MANAGEMENT</span>
+                    <span className="leases-eyebrow">
+                        PROPERTY MANAGEMENT
+                    </span>
+
                     <h1>Leases</h1>
-                    <p>Manage and monitor your property rental agreements.</p>
+
+                    <p>
+                        Manage and monitor your property rental agreements.
+                    </p>
                 </div>
 
-                <button
-                    type="button"
-                    className="leases-refresh-button"
-                    onClick={fetchLeases}
-                    disabled={loading}
-                >
-                    <RefreshCw size={17} />
-                    Refresh
-                </button>
+                <div className="leases-header-actions">
+                    <button
+                        type="button"
+                        className="leases-add-button"
+                        onClick={() => navigate("/leases/add")}
+                    >
+                        <Plus size={18} />
+                        Add Lease
+                    </button>
+
+                    <button
+                        type="button"
+                        className="leases-refresh-button"
+                        onClick={fetchLeases}
+                        disabled={loading}
+                    >
+                        <RefreshCw size={17} />
+                        Refresh
+                    </button>
+                </div>
             </div>
 
             <div className="leases-summary-grid">
@@ -211,14 +230,18 @@ function Leases() {
                             type="text"
                             placeholder="Search tenant, property or unit..."
                             value={searchTerm}
-                            onChange={(event) => setSearchTerm(event.target.value)}
+                            onChange={(event) =>
+                                setSearchTerm(event.target.value)
+                            }
                         />
                     </div>
 
                     <select
                         className="leases-status-filter"
                         value={statusFilter}
-                        onChange={(event) => setStatusFilter(event.target.value)}
+                        onChange={(event) =>
+                            setStatusFilter(event.target.value)
+                        }
                     >
                         <option value="all">All statuses</option>
                         <option value="scheduled">Scheduled</option>

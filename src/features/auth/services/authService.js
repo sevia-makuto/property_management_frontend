@@ -33,7 +33,7 @@ export async function getCsrfToken() {
 // GENERAL REQUEST HELPER
 // ==========================================
 
-async function sendRequest(endpoint, method, body = null) {
+export async function sendRequest(endpoint, method, body = null) {
     if (!csrfToken) {
         await getCsrfToken();
     }

@@ -147,3 +147,70 @@
     height: 44px;
   }
 }
+
+/* ==========================================
+   INVITATION-ONLY REGISTRATION
+========================================== */
+
+.register-invitation-notice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 18px;
+}
+
+.register-invitation-icon {
+    width: 75px;
+    height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.register-invitation-notice h3 {
+    margin: 0;
+    color: #1e293b;
+    font-size: 21px;
+}
+
+.register-invitation-notice > p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.register-invitation-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 15px;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #1e40af;
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.register-invitation-info svg {
+    flex-shrink: 0;
+}
+
+.register-invitation-notice .register-submit {
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.register-invitation-notice .register-login {
+    margin-top: 5px;
+    font-size: 13px;
+    line-height: 1.6;
+}

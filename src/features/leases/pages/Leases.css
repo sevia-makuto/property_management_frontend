@@ -384,3 +384,36 @@
         padding: 14px;
     }
 }
+
+.leases-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.leases-add-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.leases-add-button:hover {
+    background: #1d4ed8;
+}
+
+@media (max-width: 600px) {
+    .leases-header-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+}
