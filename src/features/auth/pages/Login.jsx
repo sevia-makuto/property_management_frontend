@@ -42,7 +42,6 @@ function Login() {
         password,
       });
 
-      // Retrieve the authenticated user's details.
       const authenticatedUser = await refreshUser();
 
       if (!authenticatedUser) {
@@ -51,9 +50,7 @@ function Login() {
         );
       }
 
-      // Navigate to the dashboard after authentication.
       navigate("/dashboard", { replace: true });
-
     } catch (err) {
       setError(err.message || "Unable to sign in. Please try again.");
     } finally {
@@ -129,8 +126,8 @@ function Login() {
         </button>
 
         <p className="login-register">
-          Don't have an account?{" "}
-          <Link to="/register">Create an account</Link>
+          New to Manageasy?{" "}
+          <Link to="/register">Learn about account invitations</Link>
         </p>
       </form>
     </AuthLayout>

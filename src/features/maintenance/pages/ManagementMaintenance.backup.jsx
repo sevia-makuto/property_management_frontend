@@ -1,5 +1,6 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import {
   Wrench,
@@ -14,18 +15,17 @@ import {
   History,
   Paperclip,
   UserCheck,
-  User,
 } from "lucide-react";
 
 import {
   getMaintenanceRequests,
   getMaintenanceRequestById,
   assignMaintenanceRequest,
+  updateMaintenanceStatus,
 } from "../services/maintenanceService";
-
-import {
-  getPropertyManagers,
-} from "../../managers/services/managerService";
+import MaintenanceExpenses from "../components/MaintenanceExpenses";
+import { getPropertyManagers } from "../../managers/services/managerService";
+import { useAuth } from "../../auth/context/AuthContext";
 
 import "./ManagementMaintenance.css";
 
@@ -56,6 +56,12 @@ function formatDateTime(date) {
 }
 
 function ManagementMaintenance() {
+  const { user } = useAuth();
+
+  // Read the maintenance request ID from notification links.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const notificationRequestId = searchParams.get("requestId");
+
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -77,6 +83,12 @@ function ManagementMaintenance() {
   const [assigning, setAssigning] = useState(false);
   const [assignmentError, setAssignmentError] = useState("");
   const [assignmentSuccess, setAssignmentSuccess] = useState("");
+
+  // Manager repair action states
+  const [resolutionNotes, setResolutionNotes] = useState("");
+  const [statusUpdating, setStatusUpdating] = useState(false);
+  const [statusError, setStatusError] = useState("");
+  const [statusSuccess, setStatusSuccess] = useState("");
 
   async function loadRequests() {
     try {
@@ -102,16 +114,13 @@ function ManagementMaintenance() {
     loadRequests();
   }, [statusFilter, priorityFilter]);
 
-  async function loadPropertyManagers(propertyId) {
+  const loadPropertyManagers = useCallback(async (propertyId) => {
     try {
       setManagersLoading(true);
       setManagerLoadError("");
       setPropertyManagers([]);
 
-      const response = await getPropertyManagers(
-        propertyId,
-        "active"
-      );
+      const response = await getPropertyManagers(propertyId, "active");
 
       setPropertyManagers(response.managers || []);
     } catch (err) {
@@ -121,9 +130,9 @@ function ManagementMaintenance() {
     } finally {
       setManagersLoading(false);
     }
-  }
+  }, []);
 
-  async function handleViewDetails(requestId) {
+  const handleViewDetails = useCallback(async (requestId) => {
     try {
       setSelectedRequest(null);
       setDetailsError("");
@@ -135,6 +144,10 @@ function ManagementMaintenance() {
       setAssignmentError("");
       setAssignmentSuccess("");
 
+      setResolutionNotes("");
+      setStatusError("");
+      setStatusSuccess("");
+
       const response = await getMaintenanceRequestById(requestId);
 
       setSelectedRequest(response);
@@ -145,7 +158,10 @@ function ManagementMaintenance() {
         setSelectedManagerId(request.assigned_to);
       }
 
-      if (request?.property_id) {
+      if (
+        request?.property_id &&
+        ["landlord", "platform_admin"].includes(user?.role)
+      ) {
         await loadPropertyManagers(request.property_id);
       }
     } catch (err) {
@@ -155,9 +171,22 @@ function ManagementMaintenance() {
     } finally {
       setDetailsLoading(false);
     }
-  }
+  }, [loadPropertyManagers, user?.role]);
+
+  // Automatically open a request when arriving from a notification.
+  useEffect(() => {
+    if (!notificationRequestId || !user?.id) return;
+
+    handleViewDetails(notificationRequestId);
+  }, [notificationRequestId, user?.id, handleViewDetails]);
 
   function closeDetails() {
+    // Remove the request ID so refreshing the page does not reopen the modal.
+    const updatedParams = new URLSearchParams(searchParams);
+    updatedParams.delete("requestId");
+
+    setSearchParams(updatedParams, { replace: true });
+
     setSelectedRequest(null);
     setDetailsError("");
     setDetailsLoading(false);
@@ -168,6 +197,10 @@ function ManagementMaintenance() {
 
     setAssignmentError("");
     setAssignmentSuccess("");
+
+    setResolutionNotes("");
+    setStatusError("");
+    setStatusSuccess("");
   }
 
   async function handleAssignManager() {
@@ -198,22 +231,77 @@ function ManagementMaintenance() {
           "Maintenance request assigned successfully."
       );
 
-      // Refresh the maintenance request details.
-      const updatedDetails = await getMaintenanceRequestById(
-        detail.id
-      );
+      const updatedDetails = await getMaintenanceRequestById(detail.id);
 
       setSelectedRequest(updatedDetails);
 
-      // Refresh the request list.
       await loadRequests();
-
     } catch (err) {
       setAssignmentError(
         err.message || "Unable to assign maintenance request."
       );
     } finally {
       setAssigning(false);
+    }
+  }
+
+  async function handleManagerStatusUpdate(status) {
+    const detail = selectedRequest?.request;
+
+    if (!detail?.id) {
+      setStatusError("Maintenance request not found.");
+      return;
+    }
+
+    if (
+      user?.role !== "property_manager" ||
+      detail.assigned_to !== user.id
+    ) {
+      setStatusError(
+        "You can only update maintenance requests assigned to you."
+      );
+      return;
+    }
+
+    if (
+      status === "resolved" &&
+      resolutionNotes.trim().length < 5
+    ) {
+      setStatusError(
+        "Please provide a completion report of at least 5 characters."
+      );
+      return;
+    }
+
+    try {
+      setStatusUpdating(true);
+      setStatusError("");
+      setStatusSuccess("");
+
+      const response = await updateMaintenanceStatus(
+        detail.id,
+        status,
+        status === "resolved"
+          ? resolutionNotes.trim()
+          : undefined
+      );
+
+      const updatedDetails = await getMaintenanceRequestById(detail.id);
+
+      setSelectedRequest(updatedDetails);
+      setResolutionNotes("");
+
+      setStatusSuccess(
+        response.message || "Maintenance request updated successfully."
+      );
+
+      await loadRequests();
+    } catch (err) {
+      setStatusError(
+        err.message || "Unable to update maintenance request."
+      );
+    } finally {
+      setStatusUpdating(false);
     }
   }
 
@@ -362,7 +450,10 @@ function ManagementMaintenance() {
 
         {loading ? (
           <div className="maintenance-page-state">
-            <RefreshCw size={25} className="maintenance-loading-icon" />
+            <RefreshCw
+              size={25}
+              className="maintenance-loading-icon"
+            />
             <p>Loading maintenance requests...</p>
           </div>
         ) : filteredRequests.length === 0 ? (
@@ -560,7 +651,9 @@ function ManagementMaintenance() {
 
                       <div className="maintenance-detail-item">
                         <span>Submitted</span>
-                        <strong>{formatDateTime(detail.created_at)}</strong>
+                        <strong>
+                          {formatDateTime(detail.created_at)}
+                        </strong>
                       </div>
 
                       <div className="maintenance-detail-item">
@@ -572,128 +665,262 @@ function ManagementMaintenance() {
 
                       <div className="maintenance-detail-item">
                         <span>Last Updated</span>
-                        <strong>{formatDateTime(detail.updated_at)}</strong>
+                        <strong>
+                          {formatDateTime(detail.updated_at)}
+                        </strong>
                       </div>
                     </div>
                   </section>
 
-                  {/* ASSIGN MANAGER */}
+                  {/* MAINTENANCE EXPENSE MANAGEMENT */}
 
-                  <section className="maintenance-detail-section">
-                    <h4>
-                      <UserCheck size={17} />
-                      Assign Property Manager
-                    </h4>
+                  <MaintenanceExpenses
+                    request={detail}
+                    user={user}
+                  />
 
-                    {detail.status !== "open" &&
-                    detail.status !== "assigned" ? (
-                      <p>
-                        This request can no longer be assigned because its
-                        status is {formatStatus(detail.status)}.
-                      </p>
-                    ) : managersLoading ? (
-                      <div className="maintenance-modal-state">
-                        <RefreshCw
-                          size={20}
-                          className="maintenance-loading-icon"
-                        />
-                        <p>Loading active property managers...</p>
-                      </div>
-                    ) : managerLoadError ? (
-                      <div className="maintenance-error">
-                        <AlertCircle size={18} />
-                        <span>{managerLoadError}</span>
-                      </div>
-                    ) : propertyManagers.length === 0 ? (
-                      <p>
-                        No active managers are assigned to this property.
-                        Assign a manager to the property first using the
-                        Managers page.
-                      </p>
-                    ) : (
-                      <>
+                  {/* PROPERTY MANAGER REPAIR ACTIONS */}
+
+                  {user?.role === "property_manager" &&
+                    detail.assigned_to === user.id && (
+                      <section className="maintenance-detail-section">
+                        <h4>
+                          <Wrench size={17} />
+                          Repair Actions
+                        </h4>
+
+                        {detail.status === "assigned" && (
+                          <>
+                            <p>
+                              This request is assigned to you. Start work
+                              when you are ready to begin the repair.
+                            </p>
+
+                            <button
+                              type="button"
+                              className="maintenance-action-button"
+                              onClick={() =>
+                                handleManagerStatusUpdate("in_progress")
+                              }
+                              disabled={statusUpdating}
+                            >
+                              {statusUpdating ? (
+                                <>
+                                  <RefreshCw
+                                    size={16}
+                                    className="maintenance-loading-icon"
+                                  />
+                                  Starting...
+                                </>
+                              ) : (
+                                <>
+                                  <Wrench size={16} />
+                                  Start Work
+                                </>
+                              )}
+                            </button>
+                          </>
+                        )}
+
+                        {detail.status === "in_progress" && (
+                          <>
+                            <p>
+                              Describe the repair performed and the work
+                              completed. The tenant will receive this report
+                              for verification.
+                            </p>
+
+                            <textarea
+                              className="maintenance-resolution-input"
+                              rows={5}
+                              maxLength={2000}
+                              placeholder="Describe the work completed, parts replaced, and any relevant details..."
+                              value={resolutionNotes}
+                              onChange={(event) =>
+                                setResolutionNotes(event.target.value)
+                              }
+                              disabled={statusUpdating}
+                            />
+
+                            <div className="maintenance-resolution-count">
+                              {resolutionNotes.length}/2000 characters
+                            </div>
+
+                            <button
+                              type="button"
+                              className="maintenance-action-button"
+                              onClick={() =>
+                                handleManagerStatusUpdate("resolved")
+                              }
+                              disabled={
+                                statusUpdating ||
+                                resolutionNotes.trim().length < 5
+                              }
+                            >
+                              {statusUpdating ? (
+                                <>
+                                  <RefreshCw
+                                    size={16}
+                                    className="maintenance-loading-icon"
+                                  />
+                                  Submitting...
+                                </>
+                              ) : (
+                                <>
+                                  <CheckCircle size={16} />
+                                  Submit Completion Report
+                                </>
+                              )}
+                            </button>
+                          </>
+                        )}
+
+                        {detail.status === "resolved" && (
+                          <p>
+                            Your completion report has been submitted.
+                            The request is awaiting tenant verification.
+                          </p>
+                        )}
+
+                        {detail.status === "closed" && (
+                          <p>
+                            The tenant has confirmed the repair. This
+                            request is closed.
+                          </p>
+                        )}
+
+                        {statusError && (
+                          <div className="maintenance-error">
+                            <AlertCircle size={18} />
+                            <span>{statusError}</span>
+                          </div>
+                        )}
+
+                        {statusSuccess && (
+                          <div className="maintenance-assignment-success">
+                            <CheckCircle size={18} />
+                            <span>{statusSuccess}</span>
+                          </div>
+                        )}
+                      </section>
+                    )}
+
+                  {/* ASSIGN MANAGER: LANDLORD / PLATFORM ADMIN ONLY */}
+
+                  {["landlord", "platform_admin"].includes(user?.role) && (
+                    <section className="maintenance-detail-section">
+                      <h4>
+                        <UserCheck size={17} />
+                        Assign Property Manager
+                      </h4>
+
+                      {detail.status !== "open" &&
+                      detail.status !== "assigned" ? (
                         <p>
-                          Select an active manager assigned to{" "}
-                          <strong>
-                            {detail.property_name || "this property"}
-                          </strong>
-                          .
+                          This request can no longer be assigned because its
+                          status is {formatStatus(detail.status)}.
                         </p>
-
-                        <div className="maintenance-assignment-controls">
-                          <select
-                            value={selectedManagerId}
-                            onChange={(event) =>
-                              setSelectedManagerId(event.target.value)
-                            }
-                            disabled={assigning}
-                          >
-                            <option value="">
-                              Select a property manager
-                            </option>
-
-                            {propertyManagers
-                              .filter(
-                                (manager) =>
-                                  manager.assignment_status === "active"
-                              )
-                              .map((manager) => (
-                                <option
-                                  key={manager.assignment_id}
-                                  value={manager.manager_id}
-                                >
-                                  {manager.full_name || "Unnamed manager"}
-                                  {manager.email
-                                    ? ` (${manager.email})`
-                                    : ""}
-                                </option>
-                              ))}
-                          </select>
-
-                          <button
-                            type="button"
-                            className="maintenance-assign-button"
-                            onClick={handleAssignManager}
-                            disabled={
-                              assigning ||
-                              !selectedManagerId
-                            }
-                          >
-                            {assigning ? (
-                              <>
-                                <RefreshCw
-                                  size={16}
-                                  className="maintenance-loading-icon"
-                                />
-                                Assigning...
-                              </>
-                            ) : (
-                              <>
-                                <UserCheck size={16} />
-                                {detail.assigned_to
-                                  ? "Reassign Manager"
-                                  : "Assign Manager"}
-                              </>
-                            )}
-                          </button>
+                      ) : managersLoading ? (
+                        <div className="maintenance-modal-state">
+                          <RefreshCw
+                            size={20}
+                            className="maintenance-loading-icon"
+                          />
+                          <p>Loading active property managers...</p>
                         </div>
-                      </>
-                    )}
+                      ) : managerLoadError ? (
+                        <div className="maintenance-error">
+                          <AlertCircle size={18} />
+                          <span>{managerLoadError}</span>
+                        </div>
+                      ) : propertyManagers.length === 0 ? (
+                        <p>
+                          No active managers are assigned to this property.
+                          Assign a manager to the property first using the
+                          Managers page.
+                        </p>
+                      ) : (
+                        <>
+                          <p>
+                            Select an active manager assigned to{" "}
+                            <strong>
+                              {detail.property_name || "this property"}
+                            </strong>
+                            .
+                          </p>
 
-                    {assignmentError && (
-                      <div className="maintenance-error">
-                        <AlertCircle size={18} />
-                        <span>{assignmentError}</span>
-                      </div>
-                    )}
+                          <div className="maintenance-assignment-controls">
+                            <select
+                              value={selectedManagerId}
+                              onChange={(event) =>
+                                setSelectedManagerId(event.target.value)
+                              }
+                              disabled={assigning}
+                            >
+                              <option value="">
+                                Select a property manager
+                              </option>
 
-                    {assignmentSuccess && (
-                      <div className="maintenance-assignment-success">
-                        <CheckCircle size={18} />
-                        <span>{assignmentSuccess}</span>
-                      </div>
-                    )}
-                  </section>
+                              {propertyManagers
+                                .filter(
+                                  (manager) =>
+                                    manager.assignment_status === "active"
+                                )
+                                .map((manager) => (
+                                  <option
+                                    key={manager.assignment_id}
+                                    value={manager.manager_id}
+                                  >
+                                    {manager.full_name || "Unnamed manager"}
+                                    {manager.email
+                                      ? ` (${manager.email})`
+                                      : ""}
+                                  </option>
+                                ))}
+                            </select>
+
+                            <button
+                              type="button"
+                              className="maintenance-assign-button"
+                              onClick={handleAssignManager}
+                              disabled={assigning || !selectedManagerId}
+                            >
+                              {assigning ? (
+                                <>
+                                  <RefreshCw
+                                    size={16}
+                                    className="maintenance-loading-icon"
+                                  />
+                                  Assigning...
+                                </>
+                              ) : (
+                                <>
+                                  <UserCheck size={16} />
+                                  {detail.assigned_to
+                                    ? "Reassign Manager"
+                                    : "Assign Manager"}
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        </>
+                      )}
+
+                      {assignmentError && (
+                        <div className="maintenance-error">
+                          <AlertCircle size={18} />
+                          <span>{assignmentError}</span>
+                        </div>
+                      )}
+
+                      {assignmentSuccess && (
+                        <div className="maintenance-assignment-success">
+                          <CheckCircle size={18} />
+                          <span>{assignmentSuccess}</span>
+                        </div>
+                      )}
+                    </section>
+                  )}
 
                   {detail.resolution_notes && (
                     <section className="maintenance-detail-section">

@@ -20,6 +20,9 @@ import LandlordInvitations from "../../features/admin/pages/LandlordInvitations"
 
 import Dashboard from "../../features/dashboard/Dashboard";
 import AdminDashboard from "../../features/admin/pages/AdminDashboard";
+import AdminUsers from "../../features/admin/pages/AdminUsers";
+import AdminUserDetails from "../../features/admin/pages/AdminUserDetails";
+import AuditLogs from "../../features/audit/pages/AuditLogs";
 
 import TenantDashboard from "../../features/tenants/pages/TenantDashboard";
 import TenantProperties from "../../features/tenants/pages/TenantProperties";
@@ -43,6 +46,8 @@ import TenantInvitationAccept from "../../features/tenants/pages/TenantInvitatio
 import TenantDetails from "../../features/tenants/pages/TenantDetails";
 
 import ManagerInvitationAccept from "../../features/managers/pages/ManagerInvitationAccept";
+import AdminProperties from "../../features/admin/pages/AdminProperties";
+import AdminUnits from "../../features/admin/pages/AdminUnits";
 
 import Units from "../../features/units/pages/Units";
 import AddUnit from "../../features/units/pages/AddUnit";
@@ -54,6 +59,10 @@ import AddLease from "../../features/leases/pages/AddLease";
 import LeaseDetails from "../../features/leases/pages/LeaseDetails";
 
 import Settings from "../../features/settings/Settings";
+import SupportCentre from "../../features/support/pages/SupportCentre";
+import MyTickets from "../../features/support/pages/MyTickets";
+import TicketDetails from "../../features/support/pages/TicketDetails";
+import AdminSupport from "../../features/support/pages/AdminSupport";
 
 function PagePlaceholder({ title }) {
     return (
@@ -145,6 +154,7 @@ function AppRouter() {
                     path="/landlord-invitations/accept"
                     element={<LandlordInvitationAccept />}
                 />
+               
 
                 {/* TENANT INVITATION ACCEPTANCE */}
 
@@ -188,6 +198,51 @@ function AppRouter() {
                                   </RoleGate>
                               }
                           />
+                          <Route
+                                path="/admin/users"
+                                element={
+                                    <RoleGate allowedRoles={["platform_admin"]}>
+                                        <AdminUsers />
+                                    </RoleGate>
+                                }
+                            />
+                            <Route
+                                path="/admin/properties"
+                                element={
+                                    <RoleGate allowedRoles={["platform_admin"]}>
+                                        <AdminProperties />
+                                    </RoleGate>
+                                }
+                            />
+                            <Route
+                                path="/admin/users/:id"
+                                element={
+                                    <RoleGate allowedRoles={["platform_admin"]}>
+                                        <AdminUserDetails />
+                                    </RoleGate>
+                                }
+                            />
+                            <Route
+                                path="/admin/units"
+                                element={
+                                    <RoleGate allowedRoles={["platform_admin"]}>
+                                        <AdminUnits />
+                                    </RoleGate>
+                                }
+                            />
+                            {/* AUDIT HISTORY */}
+
+                                    <Route
+                                        path="/audit-logs"
+                                        element={
+                                            <RoleGate allowedRoles={["landlord", "platform_admin"]}>
+                                                <AuditLogs />
+                                            </RoleGate>
+                                        }
+                                    />
+                                    <Route path="/admin/support" 
+                                    element={<AdminSupport />}
+                                     />
 
                         {/* ROLE-BASED DASHBOARD */}
 
@@ -210,8 +265,15 @@ function AppRouter() {
 
                         <Route
                             path="/help"
-                            element={<PagePlaceholder title="Help & Support" />}
+                            element={<SupportCentre />}
                         />
+                        <Route
+                            path="/help/tickets"
+                            element={<MyTickets />}
+                        />
+                        <Route path="/help/tickets/:id" 
+                        element={<TicketDetails />}
+                         />
 
                         {/* TENANT PAGES */}
 

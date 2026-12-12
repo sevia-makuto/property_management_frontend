@@ -16,7 +16,7 @@ export async function getMyMaintenanceRequests() {
 export async function createMaintenanceRequest(requestData) {
   return sendRequest("/maintenance/requests", {
     method: "POST",
-    body: JSON.stringify(requestData),
+    body: requestData,
   });
 }
 
@@ -49,23 +49,35 @@ export async function getMaintenanceRequestById(requestId) {
 }
 
 // ==========================================
-// MANAGEMENT: ASSIGN REQUEST
+// LANDLORD: ASSIGN MAINTENANCE REQUEST
 // ==========================================
+// Supported payloads:
+//
+// { handler_type: "landlord" }
+//
+// {
+//   handler_type: "property_manager",
+//   assignee_user_id: "UUID"
+// }
+//
+// {
+//   handler_type: "external_worker",
+//   external_worker_name: "Worker name",
+//   external_worker_phone: "Phone number"
+// }
 
 export async function assignMaintenanceRequest(
   requestId,
-  assigneeUserId
+  assignmentData
 ) {
   return sendRequest(`/maintenance/requests/${requestId}/assign`, {
     method: "PATCH",
-    body: JSON.stringify({
-      assignee_user_id: assigneeUserId,
-    }),
+    body: assignmentData,
   });
 }
 
 // ==========================================
-// MANAGEMENT: UPDATE REQUEST STATUS
+// LANDLORD / ASSIGNED MANAGER: UPDATE STATUS
 // ==========================================
 
 export async function updateMaintenanceStatus(
@@ -81,14 +93,13 @@ export async function updateMaintenanceStatus(
 
   return sendRequest(`/maintenance/requests/${requestId}/status`, {
     method: "PATCH",
-    body: JSON.stringify(requestBody),
+    body: requestBody,
   });
 }
 
-
-
-
-
+// ==========================================
+// TENANT: VERIFY COMPLETED REPAIR
+// ==========================================
 
 export async function verifyMaintenanceRequest(
   requestId,
@@ -97,9 +108,89 @@ export async function verifyMaintenanceRequest(
 ) {
   return sendRequest(`/maintenance/requests/${requestId}/verify`, {
     method: "PATCH",
-    body: JSON.stringify({
+    body: {
       decision,
       ...(reason ? { reason } : {}),
-    }),
+    },
   });
+}
+
+// ==========================================
+// LANDLORD: FINAL REVIEW OF COMPLETED REPAIR
+// ==========================================
+// decision: "approve" or "reject"
+
+export async function reviewMaintenanceRequest(
+  requestId,
+  decision,
+  reason
+) {
+  return sendRequest(
+    `/maintenance/requests/${requestId}/final-review`,
+    {
+      method: "PATCH",
+      body: {
+        decision,
+        ...(reason ? { reason } : {}),
+      },
+    }
+  );
+}
+
+// ==========================================
+// MAINTENANCE EXPENSES
+// These operations remain independent of repair status.
+// ==========================================
+
+// GET EXPENSE HISTORY FOR A MAINTENANCE REQUEST
+
+export async function getMaintenanceExpenses(requestId) {
+  return sendRequest(
+    `/maintenance/requests/${requestId}/expenses`
+  );
+}
+
+// CREATE A MAINTENANCE EXPENSE
+
+export async function createMaintenanceExpense(expenseData) {
+  return sendRequest("/maintenance/expenses", {
+    method: "POST",
+    body: expenseData,
+  });
+}
+
+// APPROVE OR REJECT AN EXPENSE
+
+export async function reviewMaintenanceExpense(
+  expenseId,
+  decision,
+  rejectionReason
+) {
+  return sendRequest(
+    `/maintenance/expenses/${expenseId}/review`,
+    {
+      method: "PATCH",
+      body: {
+        decision,
+        ...(rejectionReason
+          ? { rejection_reason: rejectionReason }
+          : {}),
+      },
+    }
+  );
+}
+
+// RECORD PAYMENT OR REIMBURSEMENT
+
+export async function settleMaintenanceExpense(
+  expenseId,
+  action
+) {
+  return sendRequest(
+    `/maintenance/expenses/${expenseId}/settlement`,
+    {
+      method: "PATCH",
+      body: { action },
+    }
+  );
 }

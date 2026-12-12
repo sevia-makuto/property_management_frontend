@@ -15,6 +15,9 @@ import {
     Receipt,
     ShieldCheck,
     MailPlus,
+    UserRoundCog,
+    History,
+    Headset,
 } from "lucide-react";
 
 import { NavLink } from "react-router-dom";
@@ -38,6 +41,7 @@ const landlordNavigation = [
             { name: "Leases", path: "/leases", icon: FileText },
             { name: "Payments", path: "/payments", icon: CreditCard },
             { name: "Maintenance", path: "/maintenance", icon: Wrench },
+            { name: "Audit History", path: "/audit-logs", icon: History },
         ],
     },
 ];
@@ -74,6 +78,31 @@ const adminNavigation = [
                 name: "Landlord Invitations",
                 path: "/admin/landlord-invitations",
                 icon: MailPlus,
+            },
+            {
+                name: "User Management",
+                path: "/admin/users",
+                icon: UserRoundCog,
+            },
+            {
+                name: "Property Oversight",
+                path: "/admin/properties",
+                icon: Building2,
+            },
+              {
+                name: "Unit Oversight",
+                path: "/admin/units",
+                icon: Home,
+            },
+            {
+                name: "Audit History",
+                path: "/audit-logs",
+                icon: History,
+            },
+             {
+                name: "Admin Support",
+                path: "/admin/support",
+                icon: Headset,
             },
         ],
     },

@@ -1,35 +1,25 @@
-import { sendRequest } from "./authService";
 
-// ==========================================
-// GET ALL LANDLORD INVITATIONS
-// ==========================================
+import { sendRequest } from "../../../services/api";
 
+// Retrieve all landlord invitations.
 export async function getLandlordInvitations() {
-    return sendRequest(
-        "/admin/landlord-invitations",
-        "GET"
-    );
+    return sendRequest("/admin/landlord-invitations");
 }
 
-// ==========================================
-// CREATE LANDLORD INVITATION
-// ==========================================
-
+// Create a landlord invitation.
 export async function createLandlordInvitation(email) {
-    return sendRequest(
-        "/admin/landlord-invitations",
-        "POST",
-        { email }
-    );
+    return sendRequest("/admin/landlord-invitations", {
+        method: "POST",
+        body: { email },
+    });
 }
 
-// ==========================================
-// REVOKE LANDLORD INVITATION
-// ==========================================
-
+// Revoke a landlord invitation.
 export async function revokeLandlordInvitation(invitationId) {
     return sendRequest(
         `/admin/landlord-invitations/${invitationId}/revoke`,
-        "PATCH"
+        {
+            method: "PATCH",
+        }
     );
 }

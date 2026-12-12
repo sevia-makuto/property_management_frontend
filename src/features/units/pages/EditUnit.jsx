@@ -1,8 +1,16 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Save } from "lucide-react";
-import { sendRequest } from "../../../services/authService";
+
+import {
+    ArrowLeft,
+    Save,
+    AlertCircle,
+    RefreshCw,
+    CheckCircle,
+} from "lucide-react";
+
+import { sendRequest } from "../../../services/api";
 import "./EditUnit.css";
 
 function EditUnit() {
@@ -21,45 +29,70 @@ function EditUnit() {
     const [success, setSuccess] = useState("");
 
     useEffect(() => {
-        const fetchUnit = async () => {
+        let cancelled = false;
+
+        async function fetchUnit() {
             try {
                 setLoading(true);
                 setError("");
 
-                const response = await sendRequest(`/${id}`);
+                const response = await sendRequest(`/units/${id}`);
 
                 if (!response.unit) {
-                    throw new Error("Unit information could not be found.");
+                    throw new Error(
+                        "Unit information could not be found."
+                    );
                 }
 
                 const unit = response.unit;
 
-                setFormData({
-                    unit_number: unit.unit_number || "",
-                    monthly_rent: unit.monthly_rent ?? "",
-                    description: unit.description || "",
-                });
-            } catch (err) {
-                setError(err.message || "Failed to load unit information.");
-            } finally {
-                setLoading(false);
-            }
-        };
+                if (unit.status === "archived") {
+                    throw new Error(
+                        "Archived units cannot be edited. Restore the unit first."
+                    );
+                }
 
-        fetchUnit();
+                if (!cancelled) {
+                    setFormData({
+                        unit_number: unit.unit_number || "",
+                        monthly_rent: unit.monthly_rent ?? "",
+                        description: unit.description || "",
+                    });
+                }
+
+            } catch (err) {
+                if (!cancelled) {
+                    setError(
+                        err.message || "Failed to load unit information."
+                    );
+                }
+            } finally {
+                if (!cancelled) {
+                    setLoading(false);
+                }
+            }
+        }
+
+        if (id) {
+            fetchUnit();
+        }
+
+        return () => {
+            cancelled = true;
+        };
     }, [id]);
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
+    function handleChange(event) {
+        const { name, value } = event.target;
 
         setFormData((previous) => ({
             ...previous,
             [name]: value,
         }));
-    };
+    }
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
+    async function handleSubmit(event) {
+        event.preventDefault();
 
         setError("");
         setSuccess("");
@@ -74,38 +107,48 @@ function EditUnit() {
             !Number.isFinite(Number(formData.monthly_rent)) ||
             Number(formData.monthly_rent) <= 0
         ) {
-            setError("Please enter a valid monthly rent greater than zero.");
+            setError(
+                "Please enter a valid monthly rent greater than zero."
+            );
             return;
         }
 
         try {
             setSaving(true);
 
-            await sendRequest(`/units/${id}`, {
+            const response = await sendRequest(`/units/${id}`, {
                 method: "PATCH",
-                body: JSON.stringify({
+                body: {
                     unit_number: formData.unit_number.trim(),
                     monthly_rent: Number(formData.monthly_rent),
                     description: formData.description.trim(),
-                }),
+                },
             });
 
-            setSuccess("Unit updated successfully.");
+            setSuccess(
+                response.message || "Unit updated successfully."
+            );
 
             navigate(`/units/${id}`, {
-                state: { message: "Unit updated successfully." },
+                state: {
+                    message: "Unit updated successfully.",
+                },
             });
+
         } catch (err) {
-            setError(err.message || "Failed to update unit.");
+            setError(
+                err.message || "Failed to update unit."
+            );
         } finally {
             setSaving(false);
         }
-    };
+    }
 
     if (loading) {
         return (
             <div className="edit-unit-page">
                 <div className="edit-unit-loading">
+                    <RefreshCw size={22} />
                     Loading unit information...
                 </div>
             </div>
@@ -116,14 +159,16 @@ function EditUnit() {
         return (
             <div className="edit-unit-page">
                 <button
+                    type="button"
                     className="edit-unit-back"
-                    onClick={() => navigate(-1)}
+                    onClick={() => navigate("/units")}
                 >
                     <ArrowLeft size={18} />
-                    Back
+                    Back to Units
                 </button>
 
                 <div className="edit-unit-error">
+                    <AlertCircle size={20} />
                     {error}
                 </div>
             </div>
@@ -132,8 +177,10 @@ function EditUnit() {
 
     return (
         <div className="edit-unit-page">
+
             <div className="edit-unit-header">
                 <button
+                    type="button"
                     className="edit-unit-back"
                     onClick={() => navigate(`/units/${id}`)}
                 >
@@ -143,23 +190,37 @@ function EditUnit() {
 
                 <div>
                     <h1>Edit Unit</h1>
-                    <p>Update the information for this property unit.</p>
+                    <p>
+                        Update the information for this property unit.
+                    </p>
                 </div>
             </div>
 
             <div className="edit-unit-card">
+
                 <div className="edit-unit-card-heading">
                     <h2>Unit Information</h2>
-                    <p>Update the fields below and save your changes.</p>
+                    <p>
+                        Update the fields below and save your changes.
+                    </p>
                 </div>
 
                 {error && (
                     <div className="edit-unit-alert error">
+                        <AlertCircle size={18} />
                         {error}
                     </div>
                 )}
 
+                {success && (
+                    <div className="edit-unit-alert success">
+                        <CheckCircle size={18} />
+                        {success}
+                    </div>
+                )}
+
                 <form onSubmit={handleSubmit}>
+
                     <div className="edit-unit-field">
                         <label htmlFor="unit_number">
                             Unit Number
@@ -174,6 +235,7 @@ function EditUnit() {
                             placeholder="e.g. A101"
                             maxLength={50}
                             required
+                            disabled={saving}
                         />
                     </div>
 
@@ -192,6 +254,7 @@ function EditUnit() {
                             onChange={handleChange}
                             placeholder="e.g. 9000"
                             required
+                            disabled={saving}
                         />
                     </div>
 
@@ -208,10 +271,12 @@ function EditUnit() {
                             placeholder="Describe this unit..."
                             rows={5}
                             maxLength={2000}
+                            disabled={saving}
                         />
                     </div>
 
                     <div className="edit-unit-actions">
+
                         <button
                             type="button"
                             className="edit-unit-cancel"
@@ -227,9 +292,14 @@ function EditUnit() {
                             disabled={saving}
                         >
                             <Save size={17} />
-                            {saving ? "Saving..." : "Save Changes"}
+
+                            {saving
+                                ? "Saving..."
+                                : "Save Changes"}
                         </button>
+
                     </div>
+
                 </form>
             </div>
         </div>

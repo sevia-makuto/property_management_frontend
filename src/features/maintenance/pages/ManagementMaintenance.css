@@ -779,3 +779,397 @@
     width: 100%;
   }
 }
+
+/* ==========================================
+   PROFESSIONAL HANDLER ASSIGNMENT
+========================================== */
+
+.maintenance-handler-section {
+  padding: 21px;
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 13px;
+  background: var(--color-surface, #ffffff);
+}
+
+.maintenance-handler-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin-bottom: 22px;
+}
+
+.maintenance-handler-heading-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.maintenance-handler-heading h4 {
+  margin: 0 0 6px;
+  color: var(--color-text, #1f2937);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.maintenance-handler-heading p {
+  margin: 0;
+  color: var(--color-text-muted, #6b7280);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Handler selection cards */
+
+.maintenance-handler-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 19px;
+}
+
+.maintenance-handler-option {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+  min-height: 112px;
+  padding: 15px;
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 11px;
+  background: var(--color-surface, #ffffff);
+  color: var(--color-text, #1f2937);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.maintenance-handler-option:hover:not(:disabled) {
+  border-color: #93c5fd;
+  background: #f8fbff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.07);
+}
+
+.maintenance-handler-option.selected {
+  border: 1.5px solid #2563eb;
+  background: #eff6ff;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.08);
+}
+
+.maintenance-handler-option:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.maintenance-handler-option-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: var(--color-background, #f9fafb);
+  color: #475569;
+}
+
+.maintenance-handler-option.selected
+.maintenance-handler-option-icon {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.maintenance-handler-option-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.maintenance-handler-option-content strong {
+  color: var(--color-text, #1f2937);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.maintenance-handler-option-content small {
+  color: var(--color-text-muted, #6b7280);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.maintenance-handler-radio {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  margin-left: auto;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.maintenance-handler-option.selected
+.maintenance-handler-radio {
+  border-color: #2563eb;
+}
+
+.maintenance-handler-option.selected
+.maintenance-handler-radio::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2563eb;
+}
+
+/* Manager and external worker fields */
+
+.maintenance-handler-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0 0 18px;
+  padding: 17px;
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 10px;
+  background: var(--color-background, #f9fafb);
+}
+
+.maintenance-handler-extra label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 3px;
+  color: var(--color-text, #374151);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.maintenance-optional-label {
+  color: var(--color-text-muted, #9ca3af);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.maintenance-handler-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 13px;
+  border: 1px solid var(--color-border, #d1d5db);
+  border-radius: 8px;
+  outline: none;
+  background: var(--color-surface, #ffffff);
+  color: var(--color-text, #1f2937);
+  font-family: inherit;
+  font-size: 13px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.maintenance-handler-input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.maintenance-handler-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.maintenance-handler-input::placeholder {
+  color: #9ca3af;
+}
+
+.maintenance-handler-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px;
+  color: var(--color-text-muted, #6b7280);
+  font-size: 13px;
+}
+
+.maintenance-handler-hint {
+  margin: 3px 0 0;
+  color: var(--color-text-muted, #6b7280);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.maintenance-handler-unavailable {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #fde68a;
+  border-radius: 9px;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.maintenance-handler-unavailable svg {
+  flex-shrink: 0;
+}
+
+.maintenance-handler-unavailable p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Main assignment button */
+
+.maintenance-assign-button-primary {
+  width: 100%;
+  min-height: 47px;
+  padding: 12px 18px;
+  border: 1px solid #1d4ed8;
+  border-radius: 9px;
+  background: #2563eb;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1px;
+  box-shadow: 0 2px 4px rgba(37, 99, 235, 0.15);
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.maintenance-assign-button-primary:hover:not(:disabled) {
+  border-color: #1e40af;
+  background: #1d4ed8;
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+  transform: translateY(-1px);
+}
+
+.maintenance-assign-button-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.maintenance-assign-button-primary:disabled {
+  opacity: 0.55;
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ==========================================
+   CONSISTENT BUTTON POLISH
+========================================== */
+
+.maintenance-refresh-button,
+.maintenance-view-button,
+.maintenance-modal-close,
+.maintenance-assign-button,
+.maintenance-action-button {
+  font-family: inherit;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.maintenance-refresh-button:focus-visible,
+.maintenance-view-button:focus-visible,
+.maintenance-modal-close:focus-visible,
+.maintenance-assign-button:focus-visible,
+.maintenance-action-button:focus-visible,
+.maintenance-handler-option:focus-visible {
+  outline: 3px solid rgba(59, 130, 246, 0.3);
+  outline-offset: 2px;
+}
+
+.maintenance-refresh-button:hover:not(:disabled),
+.maintenance-view-button:hover:not(:disabled),
+.maintenance-action-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.maintenance-refresh-button:disabled,
+.maintenance-view-button:disabled,
+.maintenance-modal-close:disabled,
+.maintenance-action-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.maintenance-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid #1d4ed8;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.maintenance-action-button:hover:not(:disabled) {
+  background: #1d4ed8;
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.15);
+}
+
+/* ==========================================
+   RESPONSIVE HANDLER ASSIGNMENT
+========================================== */
+
+@media (max-width: 850px) {
+  .maintenance-handler-options {
+    grid-template-columns: 1fr;
+  }
+
+  .maintenance-handler-option {
+    min-height: 85px;
+  }
+}
+
+@media (max-width: 600px) {
+  .maintenance-handler-section {
+    padding: 15px;
+  }
+
+  .maintenance-handler-heading {
+    gap: 10px;
+  }
+
+  .maintenance-handler-option {
+    padding: 13px;
+  }
+
+  .maintenance-handler-extra {
+    padding: 13px;
+  }
+
+  .maintenance-assign-button-primary {
+    min-height: 46px;
+  }
+}

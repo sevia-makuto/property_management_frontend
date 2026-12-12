@@ -1,232 +1,129 @@
 
-const API_BASE_URL = "http://localhost:3000/api";
+import {
+    sendRequest,
+    clearCsrfToken,
+} from "../../../services/api";
 
-let csrfToken = null;
-
-
-// ==========================================
-// GET CSRF TOKEN
-// ==========================================
-
-export async function getCsrfToken() {
-    const response = await fetch(
-        `${API_BASE_URL}/auth/csrf-token`,
-        {
-            method: "GET",
-            credentials: "include",
-        }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(data.message || "Failed to get CSRF token");
-    }
-
-    csrfToken = data.csrfToken;
-
-    return csrfToken;
+/**
+ * Register a user.
+ *
+ * NOTE:
+ * Public landlord registration is disabled by the backend.
+ * Landlord onboarding must use the invitation workflow.
+ */
+export async function registerUser(userData) {
+    return sendRequest("/auth/register", {
+        method: "POST",
+        body: userData,
+    });
 }
 
-
-// ==========================================
-// GENERAL REQUEST HELPER
-// ==========================================
-
-export async function sendRequest(endpoint, method, body = null) {
-    if (!csrfToken) {
-        await getCsrfToken();
-    }
-
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-        method,
-        credentials: "include",
-        headers: {
-            "Content-Type": "application/json",
-            "X-CSRF-Token": csrfToken,
-        },
-        ...(body !== null && {
-            body: JSON.stringify(body),
-        }),
+/**
+ * Authenticate a user.
+ */
+export async function loginUser(credentials) {
+    const response = await sendRequest("/auth/login", {
+        method: "POST",
+        body: credentials,
     });
 
-    const data = await response.json();
+    // Login regenerates the Express session.
+    // The previous session's CSRF token must not be reused.
+    clearCsrfToken();
 
-    if (!response.ok) {
-        throw new Error(data.message || "Request failed");
-    }
-
-    return data;
+    return response;
 }
 
-
-// ==========================================
-// REGISTER USER
-// ==========================================
-
-export async function registerUser(userData) {
-    return sendRequest("/auth/register", "POST", userData);
-}
-
-
-// ==========================================
-// LOGIN USER
-// ==========================================
-
-export async function loginUser(credentials) {
-    const data = await sendRequest(
-        "/auth/login",
-        "POST",
-        credentials
-    );
-
-    csrfToken = null;
-
-    return data;
-}
-
-
-// ==========================================
-// GET CURRENT USER
-// ==========================================
-
+/**
+ * Get the currently authenticated user.
+ */
 export async function getCurrentUser() {
-    const response = await fetch(
-        `${API_BASE_URL}/auth/me`,
-        {
-            method: "GET",
-            credentials: "include",
-        }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(data.message || "Failed to retrieve user");
-    }
-
-    return data;
+    return sendRequest("/auth/me");
 }
 
-
-// ==========================================
-// UPDATE LANDLORD PROFILE
-// ==========================================
-
+/**
+ * Update a landlord's profile.
+ */
 export async function updateLandlordProfile(profileData) {
-    return sendRequest(
-        "/auth/profile",
-        "PATCH",
-        profileData
-    );
+    return sendRequest("/auth/profile", {
+        method: "PATCH",
+        body: profileData,
+    });
 }
 
-
-// ==========================================
-// UPDATE PROPERTY MANAGER PROFILE
-// ==========================================
-
+/**
+ * Update a property manager's profile.
+ */
 export async function updatePropertyManagerProfile(profileData) {
-    return sendRequest(
-        "/auth/profile",
-        "PATCH",
-        profileData
-    );
+    return sendRequest("/auth/profile", {
+        method: "PATCH",
+        body: profileData,
+    });
 }
 
-
-// ==========================================
-// GET NOTIFICATION PREFERENCES
-// ==========================================
-
+/**
+ * Get notification preferences.
+ */
 export async function getNotificationPreferences() {
-    const response = await fetch(
-        `${API_BASE_URL}/settings/notifications`,
-        {
-            method: "GET",
-            credentials: "include",
-        }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(
-            data.message || "Failed to retrieve notification preferences"
-        );
-    }
-
-    return data;
+    return sendRequest("/settings/notifications");
 }
 
-
-// ==========================================
-// UPDATE NOTIFICATION PREFERENCES
-// ==========================================
-
+/**
+ * Update notification preferences.
+ */
 export async function updateNotificationPreferences(preferences) {
-    return sendRequest(
-        "/settings/notifications",
-        "PUT",
-        preferences
-    );
+    return sendRequest("/settings/notifications", {
+        method: "PUT",
+        body: preferences,
+    });
 }
 
-
-// ==========================================
-// CHANGE PASSWORD
-// ==========================================
-
+/**
+ * Change the authenticated user's password.
+ */
 export async function changePassword(passwordData) {
-    return sendRequest(
-        "/auth/change-password",
-        "PUT",
-        passwordData
-    );
+    return sendRequest("/auth/change-password", {
+        method: "PUT",
+        body: passwordData,
+    });
 }
 
-
-// ==========================================
-// LOGOUT USER
-// ==========================================
-
+/**
+ * Log out the current user.
+ */
 export async function logoutUser() {
     try {
-        return await sendRequest("/auth/logout", "POST");
+        return await sendRequest("/auth/logout", {
+            method: "POST",
+        });
     } finally {
-        csrfToken = null;
+        clearCsrfToken();
     }
 }
 
-
-// ==========================================
-// FORGOT PASSWORD
-// ==========================================
-
+/**
+ * Request a password-reset email.
+ */
 export async function forgotPassword(email) {
-    return sendRequest(
-        "/auth/forgot-password",
-        "POST",
-        { email }
-    );
+    return sendRequest("/auth/forgot-password", {
+        method: "POST",
+        body: { email },
+    });
 }
 
-
-// ==========================================
-// RESET PASSWORD
-// ==========================================
-
+/**
+ * Reset a password using the emailed token.
+ */
 export async function resetPassword(token, newPassword) {
-    const data = await sendRequest(
-        "/auth/reset-password",
-        "POST",
-        {
-            token,
-            newPassword,
-        }
-    );
-
-    csrfToken = null;
-
-    return data;
+    try {
+        return await sendRequest("/auth/reset-password", {
+            method: "POST",
+            body: {
+                token,
+                newPassword,
+            },
+        });
+    } finally {
+        clearCsrfToken();
+    }
 }

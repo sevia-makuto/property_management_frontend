@@ -17,6 +17,7 @@ import {
 
 import { getAdminDashboard } from "../services/adminDashboardService";
 import "./AdminDashboard.css";
+import { Link } from "react-router-dom";
 
 function formatMoney(value) {
     const amount = Number(value ?? 0);
@@ -179,6 +180,31 @@ function AdminDashboard() {
                     Refresh
                 </button>
             </div>
+            {/* ADMIN QUICK ACTIONS */}
+
+<section className="admin-dashboard-section">
+    <div className="admin-section-heading">
+        <div>
+            <h2>Administration</h2>
+            <p>Manage platform accounts and invitations</p>
+        </div>
+    </div>
+
+    <div className="admin-quick-actions">
+        <Link to="/admin/users" className="admin-quick-action">
+            <div className="admin-quick-action-icon">
+                <Users size={23} />
+            </div>
+
+            <div>
+                <h3>User Management</h3>
+                <p>View users, manage accounts and control account access.</p>
+            </div>
+
+            <span className="admin-quick-action-arrow">→</span>
+        </Link>
+    </div>
+</section>
 
             {/* PLATFORM OVERVIEW */}
 

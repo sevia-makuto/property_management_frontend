@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+
 import {
     Search,
     Bell,
@@ -57,41 +58,6 @@ function Header({ onMenuClick }) {
         : "User";
 
     // ==========================================
-    // LOAD UNREAD NOTIFICATION COUNT
-    // ==========================================
-
-    useEffect(() => {
-        if (!user) {
-            setUnreadCount(0);
-            setNotifications([]);
-            return;
-        }
-
-        let active = true;
-
-        async function loadUnreadCount() {
-            try {
-                const result = await getUnreadNotificationCount();
-
-                if (active) {
-                    setUnreadCount(result.unread_count || 0);
-                }
-            } catch (err) {
-                console.error(
-                    "Unable to load unread notification count:",
-                    err.message
-                );
-            }
-        }
-
-        loadUnreadCount();
-
-        return () => {
-            active = false;
-        };
-    }, [user]);
-
-    // ==========================================
     // LOAD NOTIFICATIONS
     // ==========================================
 
@@ -110,7 +76,6 @@ function Header({ onMenuClick }) {
             const countResult = await getUnreadNotificationCount();
 
             setUnreadCount(countResult.unread_count || 0);
-
         } catch (err) {
             setNotificationError(
                 err.message || "Unable to load notifications."
@@ -119,6 +84,64 @@ function Header({ onMenuClick }) {
             setLoadingNotifications(false);
         }
     }
+
+    // ==========================================
+    // AUTOMATIC NOTIFICATION REFRESH
+    // ==========================================
+
+    useEffect(() => {
+        if (!user) {
+            setUnreadCount(0);
+            setNotifications([]);
+            setNotificationsOpen(false);
+            return;
+        }
+
+        let active = true;
+
+        async function refreshNotifications() {
+            try {
+                // Always refresh unread count.
+                const countResult = await getUnreadNotificationCount();
+
+                if (!active) return;
+
+                setUnreadCount(countResult.unread_count || 0);
+
+                // Refresh the notification list only when dropdown is open.
+                if (notificationsOpen) {
+                    const result = await getNotifications({
+                        limit: 20,
+                        offset: 0,
+                    });
+
+                    if (!active) return;
+
+                    setNotifications(result.notifications || []);
+                }
+            } catch (err) {
+                if (active) {
+                    console.error(
+                        "Unable to refresh notifications:",
+                        err.message
+                    );
+                }
+            }
+        }
+
+        // Refresh immediately.
+        refreshNotifications();
+
+        // Automatically refresh every 30 seconds.
+        const intervalId = setInterval(() => {
+            refreshNotifications();
+        }, 30000);
+
+        return () => {
+            active = false;
+            clearInterval(intervalId);
+        };
+    }, [user, notificationsOpen]);
 
     // ==========================================
     // OPEN NOTIFICATION DROPDOWN
@@ -136,12 +159,38 @@ function Header({ onMenuClick }) {
     }
 
     // ==========================================
-    // MARK ONE NOTIFICATION AS READ
+    // GET NOTIFICATION DESTINATION
+    // ==========================================
+
+    function getNotificationDestination(notification) {
+        if (
+            notification.entity_type === "maintenance_request" &&
+            notification.entity_id
+        ) {
+            return `/maintenance?requestId=${encodeURIComponent(
+                notification.entity_id
+            )}`;
+        }
+
+        return notification.action_url || null;
+    }
+
+    // ==========================================
+    // OPEN NOTIFICATION
     // ==========================================
 
     async function handleNotificationClick(notification) {
-        try {
-            if (!notification.is_read) {
+        setNotificationError("");
+        setNotificationsOpen(false);
+
+        const destination = getNotificationDestination(notification);
+
+        if (destination) {
+            navigate(destination);
+        }
+
+        if (!notification.is_read) {
+            try {
                 await markNotificationAsRead(notification.id);
 
                 setNotifications((previous) =>
@@ -155,18 +204,12 @@ function Header({ onMenuClick }) {
                 setUnreadCount((previous) =>
                     Math.max(0, previous - 1)
                 );
+            } catch (err) {
+                setNotificationError(
+                    err.message ||
+                        "The notification opened, but could not be marked as read."
+                );
             }
-
-            setNotificationsOpen(false);
-
-            if (notification.action_url) {
-                navigate(notification.action_url);
-            }
-
-        } catch (err) {
-            setNotificationError(
-                err.message || "Unable to open notification."
-            );
         }
     }
 
@@ -189,7 +232,6 @@ function Header({ onMenuClick }) {
             );
 
             setUnreadCount(0);
-
         } catch (err) {
             setNotificationError(
                 err.message || "Unable to mark notifications as read."
@@ -204,9 +246,7 @@ function Header({ onMenuClick }) {
     // ==========================================
 
     function formatNotificationDate(date) {
-        if (!date) {
-            return "";
-        }
+        if (!date) return "";
 
         const parsedDate = new Date(date);
 
@@ -242,7 +282,6 @@ function Header({ onMenuClick }) {
             setUser(null);
 
             navigate("/login", { replace: true });
-
         } catch (err) {
             setError(
                 err.message || "Unable to log out. Please try again."
@@ -311,9 +350,7 @@ function Header({ onMenuClick }) {
                             <div className="notification-menu-header">
                                 <div>
                                     <h3>Notifications</h3>
-                                    <span>
-                                        {unreadCount} unread
-                                    </span>
+                                    <span>{unreadCount} unread</span>
                                 </div>
 
                                 {unreadCount > 0 && (
@@ -362,6 +399,7 @@ function Header({ onMenuClick }) {
                                     {notifications.map((notification) => (
                                         <button
                                             key={notification.id}
+                                            type="button"
                                             className={`notification-item ${
                                                 notification.is_read
                                                     ? "read"
@@ -462,6 +500,7 @@ function Header({ onMenuClick }) {
                                 disabled={loggingOut}
                             >
                                 <LogOut size={17} />
+
                                 {loggingOut
                                     ? "Signing out..."
                                     : "Logout"}
